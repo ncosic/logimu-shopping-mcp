@@ -47,7 +47,7 @@ curl -s "https://api.logimu.com/v1/product?asin=B07YYJRXQR&country=us" -H "X-API
 # by barcode: UPC, EAN, GTIN or ISBN-13 (same price); other listings with the barcode are in gtin_matches
 curl -s "https://api.logimu.com/v1/product?gtin=619659177201&country=us" -H "X-API-KEY: $LOGIMU_API_KEY"
 
-# the price, rank and seller history alone (0.05 credit)
+# the price, rank and Buy Box history alone (0.05 credit)
 curl -s "https://api.logimu.com/v1/product?asin=B07YYJRXQR&country=us&history_only=true" -H "X-API-KEY: $LOGIMU_API_KEY"
 
 # read the product page from Amazon now (1 credit; Walmart 2); mode=auto reads it only when we hold nothing
