@@ -2,7 +2,7 @@
 
 **Give Claude, ChatGPT, and any MCP client real shopping data.**
 
-AI assistants are great at comparing products — and terrible at knowing today's price, what's actually in stock, and which "bestseller" is a relabeled generic. This MCP connector fixes that: your assistant gets **observed Amazon (US, UK, DE, CA, AU, FR, IT, ES, JP, MX, BR) and Walmart US data** — current prices, live stock, real ratings, price/BSR history, and ranked product shortlists — from a continuously refreshed warehouse of 17M+ tracked products.
+AI assistants are great at comparing products — and terrible at knowing today's price, what's actually in stock, and which "bestseller" is a relabeled generic. This MCP connector fixes that: your assistant gets **observed Amazon (US, UK, DE, CA, AU, FR, IT, ES, JP, MX, BR) and Walmart US data** — current prices, live stock, real ratings, price/BSR history, and ranked product shortlists — from a continuously refreshed warehouse of 40M+ products.
 
 **Free, no signup: 5 shopping searches per day. Every other tool needs a Logimu plan (from $19/month).**
 
@@ -76,6 +76,10 @@ The live server is **hosted** — this repo carries the tool catalog, an introsp
 pip install .
 logimu-mcp-stub   # stdio MCP: initialize / tools/list work; tools/call points to the hosted server
 ```
+
+## Agent skill (OpenClaw / ClawHub)
+
+[`skills/logimu-amazon-data/SKILL.md`](skills/logimu-amazon-data/SKILL.md) is the same data as a plain agent skill: `curl` calls to the REST API with `LOGIMU_API_KEY`, and the keyless `shopping` search (5 a day) through the hosted MCP endpoint. Every call it shows was run against the live API on 2026-11-29.
 
 ## Links
 
