@@ -45,6 +45,9 @@ say so. Costs: seller -> seller_credits.py (profile 0.5 cache / 1 live, +0.5 his
 wider series free too) and the history_only flag (the series alone, 0.1 credit, warehouse only).
 
 2026-10-11 (1.6.1): history_only at 0.05 credit (the B143 W4 load test held all four thresholds).
+2026-11-29 (1.28.0): history_only's offer_history = the buy-box timeline + sellers seen per day; the seller list and
+each seller's price series come with the full record only (Nick 2026-11-29; Keepa sells per-offer history in its
+offers call, 5-6 tokens per 10 offers).
 
 2026-10-18 (1.8.0): deals tool: live Amazon Today's Deals, 11 marketplaces (API_CHANGES §95) - keyed-only like
 serp / bestsellers / offers; cost -> app/services/deals.py deals_credits (Nick 2026-10-18: "per fetch"): 1 per deals
@@ -183,8 +186,9 @@ TOOLS = [
             "lane has the shopping tool only). 0.5 credits from cache with everything "
             "included - bsr_history and offer_history too, no extra charge since 2026-10-10 - "
             "and 1 for a live scrape (2 on Walmart); history_only=true returns just the "
-            "history series (rank, offers, buy-box price, rating_history, "
-            "rating_breakdown_history) for 0.05 credit. Misses and partial scrapes are never "
+            "history series (rank, buy-box price, the buy-box timeline with the sellers seen "
+            "per day, rating_history, rating_breakdown_history; no per-seller price series) "
+            "for 0.05 credit. Misses and partial scrapes are never "
             "billed; a miss may return a hint (found on another marketplace, or retry with "
             "mode=live). SELLER FEEDBACK (2026-09-18): every response carries seller_ratings "
             "- one entry per seller the answer names (current offers, cheapest new/used, "
@@ -312,7 +316,8 @@ TOOLS = [
                     "description": (
                         "With offer_history: how many of the most-observed sellers carry a "
                         "point series (default 10, max 50). Every observed seller is always "
-                        "listed as a summary row with points_total."
+                        "listed as a summary row with points_total. Full record only: a "
+                        "history_only lookup carries no per-seller series."
                     ),
                 },
                 "history_points": {
@@ -324,7 +329,8 @@ TOOLS = [
                         "With offer_history: points per series, the most recent N observed "
                         "days (default 500, max 20,000). Wider series are included too, no "
                         "extra credits (offer_history.points_extra still reports the points "
-                        "beyond the default 10 x 500)."
+                        "beyond the default 10 x 500). With history_only: how many of the "
+                        "most recent observed days sellers_per_day keeps."
                     ),
                 },
                 "bsr_history": {
@@ -341,11 +347,15 @@ TOOLS = [
                     "type": "boolean",
                     "default": False,
                     "description": (
-                        "Return ONLY the stored history series - bsr_history, offer_history, "
-                        "buybox_price_history, rating_history and rating_breakdown_history - "
-                        "with no snapshot, content or seller table, for 0.05 credit. USE WHEN "
-                        "the user tracks price or rank over time for many products and does "
-                        "not need the current listing. Amazon marketplaces only, served from "
+                        "Return ONLY the stored history series - bsr_history, "
+                        "buybox_price_history, offer_history as the buy-box timeline (who held "
+                        "the Buy Box, when) with the sellers seen per day, rating_history and "
+                        "rating_breakdown_history - with no snapshot, content, seller table or "
+                        "per-seller price series, for 0.05 credit. USE WHEN the user tracks "
+                        "price, rank or the Buy Box over time for many products and does not "
+                        "need the current listing; for each seller's own price history use "
+                        "offer_history=true without history_only (0.5 credit). Amazon "
+                        "marketplaces only, served from "
                         "stored observations (mode=live is refused); needs a paid-plan API "
                         "key (from $19/mo)."
                     ),

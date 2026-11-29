@@ -134,9 +134,10 @@ TOOLS = [
             "passes an API key (the no-signup lane has the shopping tool only). 0.5 credits "
             "from cache with everything included - bsr_history and offer_history too, no "
             "extra charge since 2026-10-10 - and 1 for a live scrape (2 on Walmart); "
-            "history_only=true returns just the history series (rank, offers, buy-box price, "
-            "rating_history, rating_breakdown_history) for 0.05 credit. Misses and partial "
-            "scrapes are never billed; a miss may return a hint (found on another "
+            "history_only=true returns just the history series (rank, buy-box price, the "
+            "buy-box timeline with the sellers seen per day, rating_history, "
+            "rating_breakdown_history; no per-seller price series) for 0.05 credit. Misses "
+            "and partial scrapes are never billed; a miss may return a hint (found on another "
             "marketplace, or retry with mode=live). SELLER FEEDBACK (2026-09-18): every "
             "response carries seller_ratings - one entry per seller the answer names (current "
             "offers, cheapest new/used, buy-box holder and, with offer_history, every "
@@ -269,7 +270,8 @@ TOOLS = [
                     "description": (
                         "With offer_history: how many of the most-observed sellers carry a "
                         "point series (default 10, max 50). Every observed seller is always "
-                        "listed as a summary row with points_total."
+                        "listed as a summary row with points_total. Full record only: a "
+                        "history_only lookup carries no per-seller series."
                     ),
                 },
                 "history_points": {
@@ -281,7 +283,8 @@ TOOLS = [
                         "With offer_history: points per series, the most recent N observed "
                         "days (default 500, max 20,000). Wider series are included too, no "
                         "extra credits (offer_history.points_extra still reports the points "
-                        "beyond the default 10 x 500)."
+                        "beyond the default 10 x 500). With history_only: how many of the "
+                        "most recent observed days sellers_per_day keeps."
                     ),
                 },
                 "bsr_history": {
@@ -298,11 +301,15 @@ TOOLS = [
                     "type": "boolean",
                     "default": False,
                     "description": (
-                        "Return ONLY the stored history series - bsr_history, offer_history, "
-                        "buybox_price_history, rating_history and rating_breakdown_history - "
-                        "with no snapshot, content or seller table, for 0.05 credit. USE WHEN "
-                        "the user tracks price or rank over time for many products and does "
-                        "not need the current listing. Amazon marketplaces only, served from "
+                        "Return ONLY the stored history series - bsr_history, "
+                        "buybox_price_history, offer_history as the buy-box timeline (who "
+                        "held the Buy Box, when) with the sellers seen per day, "
+                        "rating_history and rating_breakdown_history - with no snapshot, "
+                        "content, seller table or per-seller price series, for 0.05 credit. "
+                        "USE WHEN the user tracks price, rank or the Buy Box over time for "
+                        "many products and does not need the current listing; for each "
+                        "seller's own price history use offer_history=true without "
+                        "history_only (0.5 credit). Amazon marketplaces only, served from "
                         "stored observations (mode=live is refused); needs a paid-plan API "
                         "key (from $19/mo)."
                     ),
