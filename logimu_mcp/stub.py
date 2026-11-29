@@ -1438,19 +1438,25 @@ TOOLS = [
             "searched for), search (queries, pages opened / read), searched_at, "
             "from_recent_search. HONESTY: 'possible' offers could not be confirmed from their "
             "page; a shop that blocks readers is not listed; no_match means none of the shops "
-            "in the results was confirmed, not that nobody sells it. MARKET US shops in USD "
-            "(markets=any adds shops abroad). LATENCY 20-90 SECONDS; if the search is still "
-            "running the tool says so: call again with the same arguments. COST paid plans. "
-            "70 credits when at least one offer is confirmed with a price, 62 when the search "
-            "ran and no shop matched; a failed search is free. The same product asked again "
-            "within 24 hours is answered from that search at the same price. A call that uses "
-            "more than its listed price covers (several browser tries, a very large page, a "
-            "long model read) is billed by what it used (credits_detail)."
+            "in the results was confirmed, not that nobody sells it. MARKET market = the "
+            "country whose shops are searched (us, uk, de, at, ch, fr, it, es, nl, be, ca, "
+            "au, jp, mx, br; default the identifier's own, us for Walmart), shops there in "
+            "its currency (markets=any adds shops abroad). LATENCY 20-90 SECONDS; if the "
+            "search is still running the tool says so: call again with the same arguments. "
+            "COST paid plans. 70 credits when at least one offer is confirmed with a price, "
+            "62 when the search ran and no shop matched; a failed search is free. The same "
+            "product asked again within 24 hours is answered from that search at the same "
+            "price. A call that uses more than its listed price covers (several browser "
+            "tries, a very large page, a long model read) is billed by what it used "
+            "(credits_detail)."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "asin": {"type": "string", "description": "An Amazon US ASIN we hold."},
+                "asin": {
+                    "type": "string",
+                    "description": "An ASIN we hold on country (default us).",
+                },
                 "item_id": {"type": "string", "description": "A Walmart item ID we hold."},
                 "gtin": {
                     "type": "string",
@@ -1462,7 +1468,10 @@ TOOLS = [
                 },
                 "model": {
                     "type": "string",
-                    "description": "Model / part number (MPN), with brand.",
+                    "description": (
+                        "Model / part number (MPN), with brand; a SKU when it is the maker's "
+                        "part number."
+                    ),
                 },
                 "title": {
                     "type": "string",
@@ -1474,20 +1483,63 @@ TOOLS = [
                 },
                 "price": {
                     "type": "number",
-                    "description": "The product's own price in USD (optional).",
+                    "description": (
+                        "The product's own price in the market's currency (optional)."
+                    ),
                 },
                 "country": {
                     "type": "string",
-                    "enum": ["us", "walmart"],
-                    "default": "us",
-                    "description": "Where asin / item_id lives: us (Amazon US) or walmart.",
+                    "enum": [
+                        "us",
+                        "uk",
+                        "de",
+                        "ca",
+                        "au",
+                        "fr",
+                        "it",
+                        "es",
+                        "jp",
+                        "mx",
+                        "br",
+                        "walmart",
+                    ],
+                    "description": (
+                        "Where asin / item_id lives (default: the market's own Amazon "
+                        "marketplace, else us)."
+                    ),
+                },
+                "market": {
+                    "type": "string",
+                    "enum": [
+                        "us",
+                        "uk",
+                        "de",
+                        "at",
+                        "ch",
+                        "fr",
+                        "it",
+                        "es",
+                        "nl",
+                        "be",
+                        "ca",
+                        "au",
+                        "jp",
+                        "mx",
+                        "br",
+                    ],
+                    "description": (
+                        "The country whose shops are searched (Google's results there, shops "
+                        "in its currency). Default: the identifier's own country (us for "
+                        "Walmart)."
+                    ),
                 },
                 "markets": {
                     "type": "string",
-                    "enum": ["us", "any"],
-                    "default": "us",
+                    "enum": ["local", "any"],
+                    "default": "local",
                     "description": (
-                        "us: US shops in USD. any: also shops abroad (in_market false)."
+                        "local: only shops in the market, in its currency. any: also shops "
+                        "abroad (in_market false)."
                     ),
                 },
                 "max_age_hours": {
@@ -1552,6 +1604,31 @@ TOOLS = [
                 "title": {
                     "type": "string",
                     "description": "The product's name, when there is no barcode.",
+                },
+                "market": {
+                    "type": "string",
+                    "enum": [
+                        "us",
+                        "uk",
+                        "de",
+                        "at",
+                        "ch",
+                        "fr",
+                        "it",
+                        "es",
+                        "nl",
+                        "be",
+                        "ca",
+                        "au",
+                        "jp",
+                        "mx",
+                        "br",
+                    ],
+                    "default": "us",
+                    "description": (
+                        "The country whose Google results are read (a European barcode is "
+                        "best searched in its own country)."
+                    ),
                 },
                 "marketplaces": {
                     "type": "string",
@@ -1696,15 +1773,25 @@ TOOLS = [
             "DON'T USE for Amazon's own price history (product), for where it is sold right "
             "now (web_offers). RETURNS shops[] (domain, url, confidence, matched_by, "
             "first_day, last_day, points[] with day, price, currency, availability, source "
-            "search | refresh), shop_count, point_count. HONESTY: only shops a web offers "
-            "search confirmed; give the product the way it was searched (the history is kept "
-            "per search). COST paid plans: 2 credits when any point comes back; free when we "
-            "hold none."
+            "search | refresh | read), shop_count, point_count. Or url = one shop page's own "
+            "series, from product reads of it (web_product) and our re-reads. HONESTY: only "
+            "shops a web offers search confirmed; give the product the way it was searched, "
+            "with the same market (the history is kept per search). COST paid plans: 2 "
+            "credits when any point comes back; free when we hold none."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "asin": {"type": "string", "description": "An Amazon US ASIN we hold."},
+                "url": {
+                    "type": "string",
+                    "description": (
+                        "A shop's product page: its own price series (give it alone)."
+                    ),
+                },
+                "asin": {
+                    "type": "string",
+                    "description": "An ASIN we hold on country (default us).",
+                },
                 "item_id": {"type": "string", "description": "A Walmart item ID we hold."},
                 "gtin": {
                     "type": "string",
@@ -1724,9 +1811,49 @@ TOOLS = [
                 },
                 "country": {
                     "type": "string",
-                    "enum": ["us", "walmart"],
-                    "default": "us",
-                    "description": "Where asin / item_id lives.",
+                    "enum": [
+                        "us",
+                        "uk",
+                        "de",
+                        "ca",
+                        "au",
+                        "fr",
+                        "it",
+                        "es",
+                        "jp",
+                        "mx",
+                        "br",
+                        "walmart",
+                    ],
+                    "description": (
+                        "Where asin / item_id lives (default: the market's own Amazon "
+                        "marketplace, else us)."
+                    ),
+                },
+                "market": {
+                    "type": "string",
+                    "enum": [
+                        "us",
+                        "uk",
+                        "de",
+                        "at",
+                        "ch",
+                        "fr",
+                        "it",
+                        "es",
+                        "nl",
+                        "be",
+                        "ca",
+                        "au",
+                        "jp",
+                        "mx",
+                        "br",
+                    ],
+                    "description": (
+                        "The country whose shops are searched (Google's results there, shops "
+                        "in its currency). Default: the identifier's own country (us for "
+                        "Walmart)."
+                    ),
                 },
                 "days": {
                     "type": "integer",
@@ -2828,6 +2955,16 @@ TOOLS = [
                     "type": "array",
                     "items": {"type": "string"},
                     "description": "bestsellers batches: Best Sellers URLs.",
+                },
+                "rows": {
+                    "type": "array",
+                    "items": {"type": "object"},
+                    "description": (
+                        "web_offers / web_identify / web_history batches, instead of terms: "
+                        "one object per line with its own fields: gtin, asin, item_id, title, "
+                        "brand, model (mpn, sku), size, price; web_offers also cost (each "
+                        "offer gets spread_vs_cost); web_history also url."
+                    ),
                 },
                 "pages": {
                     "type": "integer",
