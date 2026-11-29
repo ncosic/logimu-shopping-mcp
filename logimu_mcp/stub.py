@@ -204,6 +204,27 @@ TOOLS = [
                         "than max_age_days, otherwise scrape."
                     ),
                 },
+                "zip": {
+                    "type": "string",
+                    "description": (
+                        "Experimental, country=walmart only: a US 5-digit ZIP. A live "
+                        "walmart.com read answered only when walmart.com priced the page at a "
+                        "store within radius_miles of it (zip_match names the store and its "
+                        "distance). A store cannot be chosen; no store within the radius = "
+                        "not billed, and the answer says which stores it reached. Always a "
+                        "live read."
+                    ),
+                },
+                "radius_miles": {
+                    "type": "number",
+                    "minimum": 5,
+                    "maximum": 100,
+                    "default": 30,
+                    "description": (
+                        "With zip: how far from the ZIP the pricing store may be (5-100 "
+                        "miles)."
+                    ),
+                },
                 "max_age_days": {
                     "type": "integer",
                     "default": 30,
