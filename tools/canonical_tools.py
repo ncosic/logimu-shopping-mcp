@@ -464,7 +464,10 @@ TOOLS = [
             "Amazon UK / Walmart', 'find this supplier item on Amazon', 'the same product "
             "elsewhere'. COST 2 credits when a high or medium match comes back (low-only or "
             "empty: not billed), plus for each marketplace searched live what serp charges "
-            "for it (Amazon 1, Walmart 2)."
+            "for it (Amazon 1, Walmart 2), plus 2 for a walmart.com page read that confirms a "
+            "barcode (walmart.com's search finds nothing for a barcode, so live / auto search "
+            "the product's name there and read up to 2 candidates; a read that does not "
+            "confirm is not billed)."
         ),
         "inputSchema": {
             "type": "object",
