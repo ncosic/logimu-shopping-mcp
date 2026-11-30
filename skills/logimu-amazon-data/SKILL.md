@@ -84,7 +84,7 @@ curl -s "https://api.logimu.com/v1/deals?country=us&min_discount=30" -H "X-API-K
 - Quote prices with their currency and the time they were read (`observed_at`, `as_of`); say when a value is older than a day.
 - Use only the numbers the API returned. A sales estimate is a modelled figure, not an Amazon number; Amazon's "bought in past month" badge is Amazon's own rounded figure.
 - A 404 means Logimu holds no such product on that marketplace; `found_on` lists where it does. Try `mode=auto` to read it from Amazon.
-- For a list of products, use a batch (CSV or JSON) instead of a loop of single calls: https://api.logimu.com/docs#batch
+- For a list of products, use a batch (CSV or JSON) instead of a loop of single calls: https://api.logimu.com/docs/reference#batch
 
 ## Using the data
 

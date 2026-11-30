@@ -54,7 +54,7 @@ Then ask things like:
 
 `tools/list` shows the whole catalog to every caller, and so does the stub. Without an account only `shopping` answers (5 searches a day); every other tool needs a Logimu account on a paid plan, by API key or by signing in when your client asks. Every derived figure is an observed count or share from Logimu's own data — never an estimate — and "observed since" is the data horizon, not a founding date. Keyword answers are Amazon's own suggestion ranking as observed — positions within one list, never volume figures; the observed page-1 positions of products are `keyword_rankings` and `product_keywords`.
 
-Full REST API reference (same engine, same data): [api.logimu.com/docs](https://api.logimu.com/docs)
+Full REST API reference (same engine, same data): [api.logimu.com/docs/reference](https://api.logimu.com/docs/reference)
 
 ## Free lane and paid plans, honestly stated
 

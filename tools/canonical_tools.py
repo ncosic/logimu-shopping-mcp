@@ -80,6 +80,8 @@ country table brand-intel api/public_api/web_countries.py; gb = uk), no longer a
 2026-11-30 (hosted 1.30.0; Nick: "Saved web-price tracking still reads US shops only" -> "update"): track_product
 read=web on every Amazon marketplace, re-reading the shops of `market` (default the marketplace's own country, any of
 241); product's track read=web the same with the marketplace's own country.
+2026-11-30 (hosted 1.30.1; Nick, on moving the docs: "do it now"): api.logimu.com/docs is the overview and the full
+reference is /docs/reference, so the batch tool links /docs/reference#batch.
 """
 TOOLS = [
     {
@@ -2790,7 +2792,7 @@ TOOLS = [
         "description": (
             "BATCHES: run any Logimu endpoint over a whole list in one job and come back for "
             "the results - the same batch API as REST /v1/batches (see "
-            "https://api.logimu.com/docs#batch). action=estimate prices a list before "
+            "https://api.logimu.com/docs/reference#batch). action=estimate prices a list before "
             "anything is billed (free); action=create makes a named, re-runnable batch (add "
             "start=true to launch its first run at once); action=run launches a run of an "
             "existing batch; action=status reports a batch (runs, line stats) or, with "
