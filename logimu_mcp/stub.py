@@ -1446,16 +1446,16 @@ TOOLS = [
             "from_recent_search. HONESTY: 'possible' offers could not be confirmed from their "
             "page; a shop that blocks readers is not listed; no_match means none of the shops "
             "in the results was confirmed, not that nobody sells it. MARKET market = the "
-            "country whose shops are searched (us, uk, de, at, ch, fr, it, es, nl, be, ca, "
-            "au, jp, mx, br; default the identifier's own, us for Walmart), shops there in "
-            "its currency (markets=any adds shops abroad). LATENCY 20-90 SECONDS; if the "
-            "search is still running the tool says so: call again with the same arguments. "
-            "COST paid plans. 70 credits when at least one offer is confirmed with a price, "
-            "62 when the search ran and no shop matched; a failed search is free. The same "
-            "product asked again within 24 hours is answered from that search at the same "
-            "price. A call that uses more than its listed price covers (several browser "
-            "tries, a very large page, a long model read) is billed by what it used "
-            "(credits_detail)."
+            "country whose shops are searched, as its two-letter code: any of 241 countries "
+            "(us, uk or gb, de, fr, pl, se, in, za, ae ...; default the identifier's own, us "
+            "for Walmart): Google's results there, shops there in its currency (markets=any "
+            "adds shops abroad). LATENCY 20-90 SECONDS; if the search is still running the "
+            "tool says so: call again with the same arguments. COST paid plans. 70 credits "
+            "when at least one offer is confirmed with a price, 62 when the search ran and no "
+            "shop matched; a failed search is free. The same product asked again within 24 "
+            "hours is answered from that search at the same price. A call that uses more than "
+            "its listed price covers (several browser tries, a very large page, a long model "
+            "read) is billed by what it used (credits_detail)."
         ),
         "inputSchema": {
             "type": "object",
@@ -1517,27 +1517,12 @@ TOOLS = [
                 },
                 "market": {
                     "type": "string",
-                    "enum": [
-                        "us",
-                        "uk",
-                        "de",
-                        "at",
-                        "ch",
-                        "fr",
-                        "it",
-                        "es",
-                        "nl",
-                        "be",
-                        "ca",
-                        "au",
-                        "jp",
-                        "mx",
-                        "br",
-                    ],
+                    "pattern": "^[A-Za-z]{2}$",
                     "description": (
-                        "The country whose shops are searched (Google's results there, shops "
-                        "in its currency). Default: the identifier's own country (us for "
-                        "Walmart)."
+                        "The country whose shops are searched, as its two-letter code: any of "
+                        "241 countries (us, uk or gb, de, fr, pl, se, in, za, ae ...): "
+                        "Google's results there, shops in its currency. Default: the "
+                        "identifier's own country (us for Walmart)."
                     ),
                 },
                 "markets": {
@@ -1614,27 +1599,12 @@ TOOLS = [
                 },
                 "market": {
                     "type": "string",
-                    "enum": [
-                        "us",
-                        "uk",
-                        "de",
-                        "at",
-                        "ch",
-                        "fr",
-                        "it",
-                        "es",
-                        "nl",
-                        "be",
-                        "ca",
-                        "au",
-                        "jp",
-                        "mx",
-                        "br",
-                    ],
+                    "pattern": "^[A-Za-z]{2}$",
                     "default": "us",
                     "description": (
-                        "The country whose Google results are read (a European barcode is "
-                        "best searched in its own country)."
+                        "The country whose Google results are read, as its two-letter code: "
+                        "any of 241 countries (us, uk or gb, de, pl, se, in ...; a European "
+                        "barcode is best searched in its own country)."
                     ),
                 },
                 "marketplaces": {
@@ -1839,27 +1809,10 @@ TOOLS = [
                 },
                 "market": {
                     "type": "string",
-                    "enum": [
-                        "us",
-                        "uk",
-                        "de",
-                        "at",
-                        "ch",
-                        "fr",
-                        "it",
-                        "es",
-                        "nl",
-                        "be",
-                        "ca",
-                        "au",
-                        "jp",
-                        "mx",
-                        "br",
-                    ],
+                    "pattern": "^[A-Za-z]{2}$",
                     "description": (
-                        "The country whose shops are searched (Google's results there, shops "
-                        "in its currency). Default: the identifier's own country (us for "
-                        "Walmart)."
+                        "The market the web offers search ran in, as its two-letter code (any "
+                        "country; default: the identifier's own country, us for Walmart)."
                     ),
                 },
                 "days": {

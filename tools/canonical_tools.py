@@ -74,6 +74,9 @@ support them providing brand / sku" -> "All"): web_offers takes `market` (the co
 results there, shops in its currency; 15 markets) and an ASIN of any of our Amazon marketplaces (`country`), markets =
 local | any; web_identify takes `market`; web_history takes `url` (a shop page's own series) and `market`; the batch
 tool takes `rows` (lines with their own fields: barcode, brand, model / SKU, title, size, price, cost).
+2026-11-30 (hosted 1.29.0; Nick: "an additional parameter to specify the serper dev Google country, so users can specify
+any country"): `market` on web_offers, web_identify and web_history takes any country's two-letter code (241, the
+country table brand-intel api/public_api/web_countries.py; gb = uk), no longer a list of 15.
 """
 TOOLS = [
     {
@@ -1478,9 +1481,10 @@ TOOLS = [
             "from_recent_search. HONESTY: 'possible' offers could not be confirmed from their "
             "page; a shop that blocks readers is not listed; no_match means none of the shops "
             "in the results was confirmed, not that nobody sells it. MARKET market = the "
-            "country whose shops are searched (us, uk, de, at, ch, fr, it, es, nl, be, ca, au, "
-            "jp, mx, br; default the identifier's own, us for Walmart), shops there in its "
-            "currency (markets=any adds shops abroad). LATENCY 20-90 SECONDS; if the search is still "
+            "country whose shops are searched, as its two-letter code: any of 241 countries (us, "
+            "uk or gb, de, fr, pl, se, in, za, ae ...; default the identifier's own, us for "
+            "Walmart): Google's results there, shops there in its currency (markets=any adds "
+            "shops abroad). LATENCY 20-90 SECONDS; if the search is still "
             "running the tool says so: call again with the same arguments. COST paid plans. "
             "70 credits when at least one offer is confirmed with a price, 62 when the search "
             "ran and no shop matched; a failed search is free. The same product asked again "
@@ -1528,11 +1532,12 @@ TOOLS = [
                 },
                 "market": {
                     "type": "string",
-                    "enum": ["us", "uk", "de", "at", "ch", "fr", "it", "es", "nl", "be", "ca", "au",
-                             "jp", "mx", "br"],
+                    "pattern": "^[A-Za-z]{2}$",
                     "description": (
-                        "The country whose shops are searched (Google's results there, shops in "
-                        "its currency). Default: the identifier's own country (us for Walmart)."
+                        "The country whose shops are searched, as its two-letter code: any of 241 "
+                        "countries (us, uk or gb, de, fr, pl, se, in, za, ae ...): Google's results "
+                        "there, shops in its currency. Default: the identifier's own country (us for "
+                        "Walmart)."
                     ),
                 },
                 "markets": {
@@ -1607,11 +1612,11 @@ TOOLS = [
                 },
                 "market": {
                     "type": "string",
-                    "enum": ["us", "uk", "de", "at", "ch", "fr", "it", "es", "nl", "be", "ca", "au",
-                             "jp", "mx", "br"],
+                    "pattern": "^[A-Za-z]{2}$",
                     "default": "us",
                     "description": (
-                        "The country whose Google results are read (a European barcode is best "
+                        "The country whose Google results are read, as its two-letter code: any of "
+                        "241 countries (us, uk or gb, de, pl, se, in ...; a European barcode is best "
                         "searched in its own country)."
                     ),
                 },
@@ -1798,11 +1803,10 @@ TOOLS = [
                 },
                 "market": {
                     "type": "string",
-                    "enum": ["us", "uk", "de", "at", "ch", "fr", "it", "es", "nl", "be", "ca", "au",
-                             "jp", "mx", "br"],
+                    "pattern": "^[A-Za-z]{2}$",
                     "description": (
-                        "The country whose shops are searched (Google's results there, shops in "
-                        "its currency). Default: the identifier's own country (us for Walmart)."
+                        "The market the web offers search ran in, as its two-letter code (any "
+                        "country; default: the identifier's own country, us for Walmart)."
                     ),
                 },
                 "days": {
