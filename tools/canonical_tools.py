@@ -77,6 +77,9 @@ tool takes `rows` (lines with their own fields: barcode, brand, model / SKU, tit
 2026-11-30 (hosted 1.29.0; Nick: "an additional parameter to specify the serper dev Google country, so users can specify
 any country"): `market` on web_offers, web_identify and web_history takes any country's two-letter code (241, the
 country table brand-intel api/public_api/web_countries.py; gb = uk), no longer a list of 15.
+2026-11-30 (hosted 1.30.0; Nick: "Saved web-price tracking still reads US shops only" -> "update"): track_product
+read=web on every Amazon marketplace, re-reading the shops of `market` (default the marketplace's own country, any of
+241); product's track read=web the same with the marketplace's own country.
 """
 TOOLS = [
     {
@@ -395,8 +398,10 @@ TOOLS = [
                         "all-offers page; product_page re-reads the product page and its "
                         "offers page, so every reading's sales rank lands in bsr_points_hot. "
                         "A product-page read draws 2 snapshots of the allowance. web "
-                        "(2026-11-23, Amazon US, 24h or longer) also re-reads up to 5 shop "
-                        "pages its web_offers search confirmed (11 snapshots a read)."
+                        "(2026-11-23, 24h or longer; every marketplace since 2026-11-30) also "
+                        "re-reads up to 5 shop pages in the marketplace's own country that its "
+                        "web_offers search there confirmed (11 snapshots a read; another "
+                        "country: track_product with market)."
                     ),
                 },
             },
@@ -2602,16 +2607,28 @@ TOOLS = [
                     "description": (
                         "Which page each read fetches (2026-10-29): offers (default) = the "
                         "all-offers page (buy box, price, every offer, stock); web "
-                        "(2026-11-23, Amazon US, daily or less often, default 24h) = the "
-                        "offers page plus up to 5 shop pages that the product's web_offers "
-                        "search confirmed, 11 snapshots a read (their prices: web_history; "
-                        "search it with web_offers first); product_page = the product page "
+                        "(2026-11-23, daily or less often, default 24h; every Amazon "
+                        "marketplace since 2026-11-30) = the offers page plus up to 5 shop "
+                        "pages in market that the product's web_offers search there "
+                        "confirmed, 11 snapshots a read (their prices: web_history; search it "
+                        "with web_offers first, same asin, country and market); product_page "
+                        "= the product page "
                         "and its offers page, so the sales rank is read too: every reading "
                         "lands in the product tool's bsr_points_hot, and its offers page in "
                         "buybox_price_points_hot as with offers. A product-page read draws 2 "
                         "snapshots of the allowance (12h = 4 a day). Like interval, every "
                         "call sets it: tracking the same ASIN again without read switches it "
                         "back to offers."
+                    ),
+                },
+                "market": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{2}$",
+                    "description": (
+                        "With read=web (2026-11-30): the country whose shops are re-read, as "
+                        "its two-letter code (any of 241: us, uk or gb, de, pl, se, in ...). "
+                        "Default: the marketplace's own country (country=de: German shops). "
+                        "Like read, every call sets it."
                     ),
                 },
                 "ttl_days": {
