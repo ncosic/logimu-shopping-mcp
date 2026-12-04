@@ -62,9 +62,14 @@ From a product link, take the ASIN after `/dp/` and the marketplace from the dom
 # ranked, grouped shortlist from stored data (2 credits); match=true finds one product across marketplaces and Walmart
 curl -s "https://api.logimu.com/v1/shopping?q=coffee+maker&country=us&max_price=80" -H "X-API-KEY: $LOGIMU_API_KEY"
 
-# the live Amazon search results page for a query (1 credit per page)
+# the products initially shown on the live Amazon search page (1 credit per page fetched)
 curl -s "https://api.logimu.com/v1/serp?q=coffee+maker&country=us" -H "X-API-KEY: $LOGIMU_API_KEY"
+
+# scroll for additional product cards, badges and ads
+curl -s "https://api.logimu.com/v1/serp?q=coffee+maker&country=us&load_lazy_content=true" -H "X-API-KEY: $LOGIMU_API_KEY"
 ```
+
+Omit `load_lazy_content` for Walmart and for searches with a ZIP or store. [Live search reference](https://api.logimu.com/docs/reference#serp-load-lazy-content)
 
 ### Sellers, Best Sellers, deals
 

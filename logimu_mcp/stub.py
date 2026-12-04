@@ -1055,35 +1055,36 @@ TOOLS = [
         "name": "serp",
         "description": (
             "LIVE Amazon search-results (SERP) fetch: a real browser navigates Amazon's "
-            "search page RIGHT NOW and returns the parsed organic result grid plus everything "
-            "around it. USE WHEN the user wants what Amazon's search page shows THIS MINUTE "
-            "for a query — current ranking order, who is on page 1, sponsored/ad placements, "
-            "related searches, refinement filters — or when the curated tools found nothing "
-            "and the user wants Amazon itself checked. DON'T USE for ordinary product "
-            "discovery (shopping is fast and curated), for filtered datasets (search), or for "
-            "one known ASIN (product). RETURNS search_results (position, asin, title, link, "
-            "image, rating, ratings_total, price, list_price, unit_price (Amazon's per-unit "
-            "price, where the card prints one, never the price), recent_sales badge, "
-            "sponsored, is_prime), search_information (Amazon's OWN result-count estimate — "
-            "'over 20,000' is an estimate, not a count), pagination, related_searches, "
-            "refinements (round-trip: pass a refinements[*].value back in), ad_blocks / "
-            "video_blocks (sponsored placements; their links are Amazon ad-redirectors, NOT "
-            "clean product URLs) and brand_stores (organic store headers only — legitimately "
-            "empty on sponsored-heavy pages). HONESTY: results per page is Amazon's choice "
-            "(16-48, varies); `sponsored` is usually false because Amazon puts paid "
-            "placements in separate carousels; `is_prime` false means 'no icon rendered', not "
-            "'not Prime'; recent_sales is the verbatim badge string in the page's own "
-            "language; spelling_correction reports Amazon's autocorrect, it cannot disable "
-            "it. LATENCY is SECONDS — typically ~8-13s, up to ~90s when the retry ladder "
-            "runs; tell the user it is a live fetch. Every call is live: there is no cached "
-            "SERP and no mode parameter. MARKETPLACES us, uk, de, ca, au, fr, it, es, jp, mx, "
-            "br, nl, be (amazon.nl, amazon.com.be: read on demand only), walmart (live "
-            "walmart.com search: 2 credits per results page, at most 3 pages a call, location "
-            "names the store it was priced for; category_id and refinements are Amazon-only). "
-            "COST API key required (the free no-signup lane cannot run live fetches). 1 "
-            "credit per page ACTUALLY fetched — max_page=3 can stop at 2 when Amazon runs "
-            "out; blocked fetches (502) and empty result sets are never billed. ZIP "
-            "(2026-10-29, country=us only): pass zip (a US 5-digit ZIP) to search as a "
+            "search page RIGHT NOW. Ordinary Amazon searches return the products initially "
+            "shown on each page. Set load_lazy_content=true to scroll each requested page for "
+            "additional cards, badges and ads. USE WHEN the user wants what Amazon's search "
+            "page shows THIS MINUTE for a query — current ranking order, who is on page 1, "
+            "sponsored/ad placements, related searches, refinement filters — or when the "
+            "curated tools found nothing and the user wants Amazon itself checked. DON'T USE "
+            "for ordinary product discovery (shopping is fast and curated), for filtered "
+            "datasets (search), or for one known ASIN (product). RETURNS search_results "
+            "(position, asin, title, link, image, rating, ratings_total, price, list_price, "
+            "unit_price (Amazon's per-unit price, where the card prints one, never the "
+            "price), recent_sales badge, sponsored, is_prime), search_information (Amazon's "
+            "OWN result-count estimate — 'over 20,000' is an estimate, not a count), "
+            "pagination, related_searches, refinements (round-trip: pass a "
+            "refinements[*].value back in), ad_blocks / video_blocks (sponsored placements; "
+            "their links are Amazon ad-redirectors, NOT clean product URLs) and brand_stores "
+            "(organic store headers only — legitimately empty on sponsored-heavy pages). "
+            "HONESTY: results per page is Amazon's choice (16-48, varies); `sponsored` is "
+            "usually false because Amazon puts paid placements in separate carousels; "
+            "`is_prime` false means 'no icon rendered', not 'not Prime'; recent_sales is the "
+            "verbatim badge string in the page's own language; spelling_correction reports "
+            "Amazon's autocorrect, it cannot disable it. Live search takes seconds. "
+            "Scrolling, additional pages and retries can add time. Every call is live: there "
+            "is no cached SERP and no mode parameter. MARKETPLACES us, uk, de, ca, au, fr, "
+            "it, es, jp, mx, br, nl, be (amazon.nl, amazon.com.be: read on demand only), "
+            "walmart (live walmart.com search: 2 credits per results page, at most 3 pages a "
+            "call, location names the store it was priced for; category_id and refinements "
+            "are Amazon-only). COST API key required (the free no-signup lane cannot run live "
+            "fetches). 1 credit per page ACTUALLY fetched — max_page=3 can stop at 2 when "
+            "Amazon runs out; blocked fetches (502) and empty result sets are never billed. "
+            "ZIP (2026-10-29, country=us only): pass zip (a US 5-digit ZIP) to search as a "
             "shopper at that ZIP sees it - a plain search at a city ZIP lists the local "
             "stores' items (Whole Foods, Amazon Fresh, local partners) beside shipped ones; "
             "store=wholefoods|fresh runs Amazon's own storefront search for that store's "
@@ -1189,6 +1190,18 @@ TOOLS = [
                 "number_of_results": {
                     "type": "integer",
                     "description": "Truncate the returned result list.",
+                },
+                "load_lazy_content": {
+                    "type": "boolean",
+                    "default": False,
+                    "description": (
+                        "Default false returns the products initially shown on each Amazon "
+                        "results page. Set true to scroll each requested page for additional "
+                        "cards, badges and ads. With false, number_of_results can stop "
+                        "further page reads once enough filtered results are available. Omit "
+                        "this option for Walmart or searches with zip or store. Supplying "
+                        "either value on those searches returns guidance to omit it."
+                    ),
                 },
                 "zip": {
                     "type": "string",
@@ -2952,7 +2965,10 @@ TOOLS = [
                     "type": "object",
                     "description": (
                         "endpoint kinds: the endpoint's query parameters, fixed for every "
-                        "row."
+                        "row. For kind=search, set params.load_lazy_content to true to scroll "
+                        "each Amazon results page for additional cards, badges and ads. The "
+                        "default is false. Omit this field for Walmart or a search with zip "
+                        "or store."
                     ),
                 },
                 "include": {
