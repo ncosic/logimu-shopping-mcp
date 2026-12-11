@@ -420,9 +420,9 @@ TOOLS = [
     {
         "name": "shopping",
         "description": (
-            "Curated product discovery: a shopping keyword in, a ranked and grouped shortlist "
-            "out, in under 100 ms. USE WHEN the user asks 'best X', 'find me a Y under $Z', "
-            "'what should I buy', or wants a shortlist to choose between. DON'T USE when the "
+            "Curated product discovery: keyword in, ranked and grouped shortlist out (search "
+            "in 200 ms). USE WHEN the user asks 'best X', 'find me a Y under $Z', 'what "
+            "should I buy', or wants a shortlist to choose between. DON'T USE when the "
             "product is already identified by ASIN (use product), or when the user wants a "
             "filtered dataset rather than a recommendation (use search). RETURNS ranked "
             "products grouped either by category or by Budget/Mid-range/Premium price tier "
