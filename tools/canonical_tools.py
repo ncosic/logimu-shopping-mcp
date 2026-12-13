@@ -424,7 +424,9 @@ TOOLS = [
         "description": (
             "Curated product discovery: keyword in, ranked and grouped shortlist out (search "
             "in 200 ms). USE WHEN the user asks 'best X', 'find me a Y under $Z', 'what "
-            "should I buy', or wants a shortlist to choose between. DON'T USE when the "
+            "should I buy', or wants a shortlist to choose between. For a request in plain "
+            "words (a gift, a use case, a problem to solve, several needs at once), set "
+            "ai=true and pass the whole request in q (paid plans). DON'T USE when the "
             "product is already identified by ASIN (use product), or when the user wants a "
             "filtered dataset rather than a recommendation (use search). RETURNS ranked "
             "products grouped either by category or by Budget/Mid-range/Premium price tier "
@@ -663,6 +665,19 @@ TOOLS = [
                         "marketplace in marketplaces, every result with match {matched_by, "
                         "confidence, match_type, pack_ratio}. The shortlist knobs (group, "
                         "sort, limit, price / stock filters, detail) do not apply."
+                    ),
+                },
+                "ai": {
+                    "type": "boolean",
+                    "default": False,
+                    "description": (
+                        "Natural-language search (paid plans, 25 credits per answer with picks, none without): put "
+                        "the shopper's whole request in q in plain words (budget, size, use, who it is for); an AI "
+                        "model runs up to 3 catalogue searches and returns the products that fit, best first, each "
+                        "with a short reason (why), plus ai.searches (what it searched) and ai.note when something "
+                        "needs saying. Every product is a catalogue listing, unchanged. Combines only with country, "
+                        "min_price, max_price, brand and limit (picks wanted, default 8). Use it for requests that "
+                        "are more than product words: a gift, a use case, a problem to solve, several needs at once."
                     ),
                 },
                 "upc": {
