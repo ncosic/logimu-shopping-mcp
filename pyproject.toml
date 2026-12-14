@@ -1,13 +1,18 @@
 [project]
 name = "logimu-shopping-mcp"
-version = "1.24.0"
-description = "Logimu Shopping MCP — real Amazon (11 marketplaces) & Walmart US shopping data for Claude, ChatGPT, and any MCP client. Hosted at https://api.logimu.com/mcp (free, no signup: 30 queries/day)."
+version = "1.31.1"
+description = "Logimu Shopping MCP — real Amazon (11 marketplaces) & Walmart US shopping data for Claude, ChatGPT, and any MCP client. Hosted at https://api.logimu.com/mcp (free, no signup: 5 shopping searches a day)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 
 [project.scripts]
 logimu-mcp-stub = "logimu_mcp.stub:main"
+
+# Only the stub is a package: skills/ and tools/ are not (a second top-level
+# directory stops setuptools' automatic discovery, which broke every build from 2026-11-29).
+[tool.setuptools]
+packages = ["logimu_mcp"]
 
 [build-system]
 requires = ["setuptools>=68"]

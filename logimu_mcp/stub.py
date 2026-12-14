@@ -16,7 +16,7 @@ HOSTED = "https://api.logimu.com/mcp"
 SERVER_INFO = {
     "name": "Logimu",
     "title": "Logimu — Amazon & Walmart Shopping Data",
-    "version": "1.24.0",
+    "version": "1.31.1",
     "websiteUrl": "https://api.logimu.com",
 }
 
