@@ -83,6 +83,7 @@ read=web on every Amazon marketplace, re-reading the shops of `market` (default 
 2026-11-30 (hosted 1.30.1; Nick, on moving the docs: "do it now"): api.logimu.com/docs is the overview and the full
 reference is /docs/reference, so the batch tool links /docs/reference#batch.
 """
+# 2026-12-20: sync hosted catalog (including India) and add Ireland to five live tools.
 TOOLS = [
     {
         "name": "product",
@@ -111,26 +112,27 @@ TOOLS = [
             "of consecutive observations, with a current view), deal_badge + deal_badge_kind "
             "(Amazon's own deal badge on the page just read, e.g. 'Lowest price in 30 days' / "
             "'Prezzo min. 30 gg': lowest_price_30d, lowest_price_365d, limited_time_deal, "
-            "lightning_deal, prime_deal or other; live reads only, deal_badge_observed_at = the "
-            "read, null badge with an observed time = none shown), bought_past_month_history "
-            "(the badge over time; null = page seen without a badge), rating_history "
-            "(rating_count + rating per observed day with ratings_gained_30d/90d), and "
-            "variation_coverage (the variation matrix as last seen with, per child, whether "
-            "we track it and its latest 30-day price - current state, not history). Since "
-            "2026-11-05 every Amazon answer also carries rating_breakdown, Amazon's star "
-            "histogram: percent_by_stars (keys 5 to 1, the whole percentages the page "
-            "prints), count_by_stars_approx (percent x rating_count, rounded - approximate), "
-            "rating_count and rating (the total and average the page prints with the "
-            "histogram), listing_rating_count and listing_rating (the count and average at "
-            "the top of that same page; on some variation families the histogram covers more "
-            "ratings, since 2026-11-08), observed_at and source (live = the page this call "
-            "read, cache = the newest stored page that showed one); null when no page we read "
-            "showed one. rating_breakdown_history (also since 2026-11-05) holds one such "
-            "breakdown per observed day, oldest first: {date, percent_by_stars, rating_count, "
-            "rating, listing_rating_count, listing_rating, observed_at}, every value of a "
-            "point from one page (the day's newest that showed a histogram); history_only "
-            "carries it too. With offer_history=true every per-seller point also carries that "
-            "day's shipping cost, fba and prime, and the answer carries buybox_price_history "
+            "lightning_deal, prime_deal or other; live reads only, deal_badge_observed_at = "
+            "the read, null badge with an observed time = none shown), "
+            "bought_past_month_history (the badge over time; null = page seen without a "
+            "badge), rating_history (rating_count + rating per observed day with "
+            "ratings_gained_30d/90d), and variation_coverage (the variation matrix as last "
+            "seen with, per child, whether we track it and its latest 30-day price - current "
+            "state, not history). Since 2026-11-05 every Amazon answer also carries "
+            "rating_breakdown, Amazon's star histogram: percent_by_stars (keys 5 to 1, the "
+            "whole percentages the page prints), count_by_stars_approx (percent x "
+            "rating_count, rounded - approximate), rating_count and rating (the total and "
+            "average the page prints with the histogram), listing_rating_count and "
+            "listing_rating (the count and average at the top of that same page; on some "
+            "variation families the histogram covers more ratings, since 2026-11-08), "
+            "observed_at and source (live = the page this call read, cache = the newest "
+            "stored page that showed one); null when no page we read showed one. "
+            "rating_breakdown_history (also since 2026-11-05) holds one such breakdown per "
+            "observed day, oldest first: {date, percent_by_stars, rating_count, rating, "
+            "listing_rating_count, listing_rating, observed_at}, every value of a point from "
+            "one page (the day's newest that showed a histogram); history_only carries it "
+            "too. With offer_history=true every per-seller point also carries that day's "
+            "shipping cost, fba and prime, and the answer carries buybox_price_history "
             "(2026-10-09): the lowest buy-box price of every observed day, oldest first, each "
             "point labelled source offers (our offer observations, every Amazon marketplace, "
             "from 2026-04-17) or daily_snapshot (the legacy daily snapshot, Amazon US back to "
@@ -183,31 +185,33 @@ TOOLS = [
             "also carry also_observed_on: the other Amazon marketplaces where we hold the "
             "ASIN, with that marketplace's price and dates (observed there, not a claim that "
             "it sells there). [] = none found, null = the lookup did not complete. "
-            "MARKETPLACES us, uk, de, ca, au, fr, it, es, jp, mx, br, walmart, and nl, be "
-            "(amazon.nl, amazon.com.be: read on demand only - a live read is saved and later "
-            "served by mode=cache / history_only, nothing re-reads them on a schedule, no "
-            "tracking). Walmart takes "
-            "a numeric item ID (or gtin= with the item's UPC) and returns the intelligence "
-            "blocks plus its listing content: image_url, description, breadcrumbs, highlights "
-            "(spec name/value pairs), warnings, upc, rating/review_count, was_price, "
-            "in_stock, and shipping_cost per seller; mode=live reads the walmart.com page now "
-            "(2 credits, typically 8-15 s, one page: the cheapest other seller is not "
-            "fetched; location names the store it was priced for) and mode=auto serves our "
-            "record when observed within max_age_days, else reads live. COST paid plans only: "
-            "the user signs in with their Logimu account or passes an API key (the no-signup "
-            "lane has the shopping tool only). 0.5 credits from cache with everything "
-            "included - bsr_history and offer_history too, no extra charge since 2026-10-10 - "
-            "and 1 for a live scrape (2 on Walmart); history_only=true returns just the "
-            "history series (rank, buy-box price, the buy-box timeline with the sellers seen "
-            "per day, rating_history, rating_breakdown_history; no per-seller price series) "
-            "for 0.05 credit. Misses and partial scrapes are never "
-            "billed; a miss may return a hint (found on another marketplace, or retry with "
-            "mode=live). SELLER FEEDBACK (2026-09-18): every response carries seller_ratings "
-            "- one entry per seller the answer names (current offers, cheapest new/used, "
-            "buy-box holder and, with offer_history, every historical seller) with "
-            "seller_positive_pct, seller_feedback_count, seller_rating and observed_at from a "
-            "nightly seller-feedback table; offer_history.sellers[] rows carry the same "
-            "fields directly. Amazon's own offers have no feedback. Not billed."
+            "MARKETPLACES us, uk, de, ca, au, fr, it, es, jp, mx, br, walmart, and nl, be, "
+            "in, ie (amazon.nl, amazon.com.be, amazon.in, amazon.ie: served on product, "
+            "offers and serp - a regular walk re-reads the products on their Best Sellers "
+            "lists and other products hold the reads customers asked for, served by "
+            "mode=cache / history_only; no tracking or stored search/shopping tools yet). "
+            "Walmart takes a numeric item ID (or gtin= with the item's UPC) and returns the "
+            "intelligence blocks plus its listing content: image_url, description, "
+            "breadcrumbs, highlights (spec name/value pairs), warnings, upc, "
+            "rating/review_count, was_price, in_stock, and shipping_cost per seller; "
+            "mode=live reads the walmart.com page now (2 credits, typically 8-15 s, one page: "
+            "the cheapest other seller is not fetched; location names the store it was priced "
+            "for) and mode=auto serves our record when observed within max_age_days, else "
+            "reads live. COST paid plans only: the user signs in with their Logimu account or "
+            "passes an API key (the no-signup lane has the shopping tool only). 0.5 credits "
+            "from cache with everything included - bsr_history and offer_history too, no "
+            "extra charge since 2026-10-10 - and 1 for a live scrape (2 on Walmart); "
+            "history_only=true returns just the history series (rank, buy-box price, the "
+            "buy-box timeline with the sellers seen per day, rating_history, "
+            "rating_breakdown_history; no per-seller price series) for 0.05 credit. Misses "
+            "and partial scrapes are never billed; a miss may return a hint (found on another "
+            "marketplace, or retry with mode=live). SELLER FEEDBACK (2026-09-18): every "
+            "response carries seller_ratings - one entry per seller the answer names (current "
+            "offers, cheapest new/used, buy-box holder and, with offer_history, every "
+            "historical seller) with seller_positive_pct, seller_feedback_count, "
+            "seller_rating and observed_at from a nightly seller-feedback table; "
+            "offer_history.sellers[] rows carry the same fields directly. Amazon's own offers "
+            "have no feedback. Not billed."
         ),
         "inputSchema": {
             "type": "object",
@@ -247,15 +251,19 @@ TOOLS = [
                         "br",
                         "nl",
                         "be",
+                        "in",
+                        "ie",
                         "walmart",
                     ],
                     "default": "us",
                     "description": (
                         "Marketplace to look the product up in. Amazon: us, uk, de, ca, au, "
-                        "fr, it, es, jp, mx, br; nl, be read on demand only (live reads, no "
-                        "tracking). walmart = Walmart US (United States only). "
+                        "fr, it, es, jp, mx, br; nl, be, in, ie (served on product, offers "
+                        "and serp; no tracking). walmart = Walmart US (United States only). "
                         "Pick the marketplace matching the user's country or locale when "
-                        "known (a German user -> de, a Canadian user -> ca); default us."
+                        "known (a German user -> de, a Canadian user -> ca, an Indian user -> "
+                        "in, an Irish user -> ie); default us. Ireland (ie) also supports "
+                        "bestsellers and deals."
                     ),
                 },
                 "mode": {
@@ -271,10 +279,12 @@ TOOLS = [
                 "zip": {
                     "type": "string",
                     "description": (
-                        "Experimental, country=walmart only: a US 5-digit ZIP. A live walmart.com read answered only "
-                        "when walmart.com priced the page at a store within radius_miles of it (zip_match names the "
-                        "store and its distance). A store cannot be chosen; no store within the radius = not billed, "
-                        "and the answer says which stores it reached. Always a live read."
+                        "Experimental, country=walmart only: a US 5-digit ZIP. A live "
+                        "walmart.com read answered only when walmart.com priced the page at a "
+                        "store within radius_miles of it (zip_match names the store and its "
+                        "distance). A store cannot be chosen; no store within the radius = "
+                        "not billed, and the answer says which stores it reached. Always a "
+                        "live read."
                     ),
                 },
                 "radius_miles": {
@@ -282,7 +292,10 @@ TOOLS = [
                     "minimum": 5,
                     "maximum": 100,
                     "default": 30,
-                    "description": "With zip: how far from the ZIP the pricing store may be (5-100 miles).",
+                    "description": (
+                        "With zip: how far from the ZIP the pricing store may be (5-100 "
+                        "miles)."
+                    ),
                 },
                 "max_age_days": {
                     "type": "integer",
@@ -298,17 +311,17 @@ TOOLS = [
                     "description": (
                         "Include used, refurbished, open-box and collectible offers in "
                         "current_sellers (default false keeps the new-condition list). Every "
-                        "seller row always carries condition (the marketplace's own label; null "
-                        "on a live read whose page did not show it, with unobserved naming the "
-                        "fields; in_stock is null when the page showed no availability) "
-                        "and condition_class (new, used_like_new, used_very_good, used_good, "
-                        "used_acceptable, used, refurbished, open_box, collectible, unknown); "
-                        "current_sellers always carries used_offer_count, lowest_new (the "
-                        "cheapest new offer - the list is buy-box first, not price-sorted) "
-                        "and lowest_used (the cheapest second-hand offer) even without opting "
-                        "in. With offer_history it returns one series per "
-                        "seller+condition_class. Cached, live and historical data alike; not "
-                        "billed extra."
+                        "seller row always carries condition (the marketplace's own label; "
+                        "null on a live read whose page did not show it, with unobserved "
+                        "naming the fields; in_stock is null when the page showed no "
+                        "availability) and condition_class (new, used_like_new, "
+                        "used_very_good, used_good, used_acceptable, used, refurbished, "
+                        "open_box, collectible, unknown); current_sellers always carries "
+                        "used_offer_count, lowest_new (the cheapest new offer - the list is "
+                        "buy-box first, not price-sorted) and lowest_used (the cheapest "
+                        "second-hand offer) even without opting in. With offer_history it "
+                        "returns one series per seller+condition_class. Cached, live and "
+                        "historical data alike; not billed extra."
                     ),
                 },
                 "offer_history": {
@@ -362,14 +375,14 @@ TOOLS = [
                     "default": False,
                     "description": (
                         "Return ONLY the stored history series - bsr_history, "
-                        "buybox_price_history, offer_history as the buy-box timeline (who held "
-                        "the Buy Box, when) with the sellers seen per day, rating_history and "
-                        "rating_breakdown_history - with no snapshot, content, seller table or "
-                        "per-seller price series, for 0.05 credit. USE WHEN the user tracks "
-                        "price, rank or the Buy Box over time for many products and does not "
-                        "need the current listing; for each seller's own price history use "
-                        "offer_history=true without history_only (0.5 credit). Amazon "
-                        "marketplaces only, served from "
+                        "buybox_price_history, offer_history as the buy-box timeline (who "
+                        "held the Buy Box, when) with the sellers seen per day, "
+                        "rating_history and rating_breakdown_history - with no snapshot, "
+                        "content, seller table or per-seller price series, for 0.05 credit. "
+                        "USE WHEN the user tracks price, rank or the Buy Box over time for "
+                        "many products and does not need the current listing; for each "
+                        "seller's own price history use offer_history=true without "
+                        "history_only (0.5 credit). Amazon marketplaces only, served from "
                         "stored observations (mode=live is refused); needs a paid-plan API "
                         "key (from $19/mo)."
                     ),
@@ -407,8 +420,8 @@ TOOLS = [
                         "offers page, so every reading's sales rank lands in bsr_points_hot. "
                         "A product-page read draws 2 snapshots of the allowance. web "
                         "(2026-11-23, 24h or longer; every marketplace since 2026-11-30) also "
-                        "re-reads up to 5 shop pages in the marketplace's own country that its "
-                        "web_offers search there confirmed (11 snapshots a read; another "
+                        "re-reads up to 5 shop pages in the marketplace's own country that "
+                        "its web_offers search there confirmed (11 snapshots a read; another "
                         "country: track_product with market)."
                     ),
                 },
@@ -430,13 +443,13 @@ TOOLS = [
             "in 200 ms). USE WHEN the user asks 'best X', 'find me a Y under $Z', 'what "
             "should I buy', or wants a shortlist to choose between. For a request in plain "
             "words (a gift, a use case, a problem to solve, several needs at once), set "
-            "ai=true and pass the whole request in q (paid plans). DON'T USE when the "
-            "product is already identified by ASIN (use product), or when the user wants a "
-            "filtered dataset rather than a recommendation (use search). RETURNS ranked "
-            "products grouped either by category or by Budget/Mid-range/Premium price tier "
-            "(chosen algorithmically, or forced with group), each carrying product_id (the "
-            "ASIN on Amazon, the numeric item ID on Walmart), product_url, title, price in "
-            "the marketplace's local currency, rating, review count, stock and an observed_at "
+            "ai=true and pass the whole request in q (paid plans). DON'T USE when the product "
+            "is already identified by ASIN (use product), or when the user wants a filtered "
+            "dataset rather than a recommendation (use search). RETURNS ranked products "
+            "grouped either by category or by Budget/Mid-range/Premium price tier (chosen "
+            "algorithmically, or forced with group), each carrying product_id (the ASIN on "
+            "Amazon, the numeric item ID on Walmart), product_url, title, price in the "
+            "marketplace's local currency, rating, review count, stock and an observed_at "
             "freshness stamp, plus brand facets. Cite product_id when the user may want to "
             "act on a specific item, and pass it straight to the product tool for that item's "
             "full history — never ask the user for an ID this tool already returned. HANDOFF "
@@ -675,13 +688,16 @@ TOOLS = [
                     "type": "boolean",
                     "default": False,
                     "description": (
-                        "Natural-language search (paid plans, 25 credits per answer with picks, none without): put "
-                        "the shopper's whole request in q in plain words (budget, size, use, who it is for); an AI "
-                        "model runs up to 3 catalogue searches and returns the products that fit, best first, each "
-                        "with a short reason (why), plus ai.searches (what it searched) and ai.note when something "
-                        "needs saying. Every product is a catalogue listing, unchanged. Combines only with country, "
-                        "min_price, max_price, brand and limit (picks wanted, default 8). Use it for requests that "
-                        "are more than product words: a gift, a use case, a problem to solve, several needs at once."
+                        "Natural-language search (paid plans, 25 credits per answer with "
+                        "picks, none without): put the shopper's whole request in q in plain "
+                        "words (budget, size, use, who it is for); an AI model runs up to 3 "
+                        "catalogue searches and returns the products that fit, best first, "
+                        "each with a short reason (why), plus ai.searches (what it searched) "
+                        "and ai.note when something needs saying. Every product is a "
+                        "catalogue listing, unchanged. Combines only with country, min_price, "
+                        "max_price, brand and limit (picks wanted, default 8). Use it for "
+                        "requests that are more than product words: a gift, a use case, a "
+                        "problem to solve, several needs at once."
                     ),
                 },
                 "upc": {
@@ -1130,45 +1146,46 @@ TOOLS = [
         "name": "serp",
         "description": (
             "LIVE Amazon search-results (SERP) fetch: a real browser navigates Amazon's "
-            "search page RIGHT NOW. Ordinary Amazon searches return the products initially shown on each page. "
-            "Set load_lazy_content=true to scroll each requested page for additional cards, badges and ads. "
-            "USE WHEN the user wants what Amazon's search page shows THIS MINUTE "
-            "for a query — current ranking order, who is on page 1, sponsored/ad placements, "
-            "related searches, refinement filters — or when the curated tools found nothing "
-            "and the user wants Amazon itself checked. DON'T USE for ordinary product "
-            "discovery (shopping is fast and curated), for filtered datasets (search), or for "
-            "one known ASIN (product). RETURNS search_results (position, asin, title, link, "
-            "image, rating, ratings_total, price, list_price, unit_price (Amazon's per-unit "
-            "price, where the card prints one, never the price), recent_sales badge, "
-            "sponsored, is_prime), search_information (Amazon's OWN result-count estimate — "
-            "'over 20,000' is an estimate, not a count), pagination, related_searches, "
-            "refinements (round-trip: pass a refinements[*].value back in), ad_blocks / "
-            "video_blocks (sponsored placements; their links are Amazon ad-redirectors, NOT "
-            "clean product URLs) and brand_stores (organic store headers only — legitimately "
-            "empty on sponsored-heavy pages). HONESTY: results per page is Amazon's choice "
-            "(16-48, varies); `sponsored` is usually false because Amazon puts paid "
-            "placements in separate carousels; `is_prime` false means 'no icon rendered', not "
-            "'not Prime'; recent_sales is the verbatim badge string in the page's own "
-            "language; spelling_correction reports Amazon's autocorrect, it cannot disable "
-            "it. Live search takes seconds. Scrolling, additional pages and retries can add time. "
-            "Every call is live: there is no cached "
-            "SERP and no mode parameter. MARKETPLACES us, uk, de, ca, au, fr, it, es, jp, mx, "
-            "br, nl, be (amazon.nl, amazon.com.be: read on demand only), walmart (live "
-            "walmart.com search: 2 credits per results page, at most 3 "
-            "pages a call, location names the store it was priced for; category_id and "
-            "refinements are Amazon-only). COST API key required (the free no-signup lane "
-            "cannot run live fetches). 1 credit per page ACTUALLY fetched — max_page=3 can "
-            "stop at 2 when Amazon runs out; blocked fetches (502) and empty result sets are "
-            "never billed. ZIP (2026-10-29, country=us only): pass zip (a US 5-digit ZIP) to "
-            "search as a shopper at that ZIP sees it - a plain search at a city ZIP lists the "
-            "local stores' items (Whole Foods, Amazon Fresh, local partners) beside shipped "
-            "ones; store=wholefoods|fresh runs Amazon's own storefront search for that "
-            "store's assortment at the ZIP. USE WHEN the user asks what a recipient at a ZIP "
-            "can buy (groceries, same-day items), which store carries a query locally, or "
-            "delivery fees / windows / minimums per item. The answer adds location (the "
-            "result page's confirmed 'Deliver to'), store, empty_reason (null with results; "
-            "no_results_at_zip or store_nothing_for_query_at_zip - the latter cannot tell a "
-            "store that skips the ZIP from one with no match for the query), observed_at and "
+            "search page RIGHT NOW. Ordinary Amazon searches return the products initially "
+            "shown on each page. Set load_lazy_content=true to scroll each requested page for "
+            "additional cards, badges and ads. USE WHEN the user wants what Amazon's search "
+            "page shows THIS MINUTE for a query — current ranking order, who is on page 1, "
+            "sponsored/ad placements, related searches, refinement filters — or when the "
+            "curated tools found nothing and the user wants Amazon itself checked. DON'T USE "
+            "for ordinary product discovery (shopping is fast and curated), for filtered "
+            "datasets (search), or for one known ASIN (product). RETURNS search_results "
+            "(position, asin, title, link, image, rating, ratings_total, price, list_price, "
+            "unit_price (Amazon's per-unit price, where the card prints one, never the "
+            "price), recent_sales badge, sponsored, is_prime), search_information (Amazon's "
+            "OWN result-count estimate — 'over 20,000' is an estimate, not a count), "
+            "pagination, related_searches, refinements (round-trip: pass a "
+            "refinements[*].value back in), ad_blocks / video_blocks (sponsored placements; "
+            "their links are Amazon ad-redirectors, NOT clean product URLs) and brand_stores "
+            "(organic store headers only — legitimately empty on sponsored-heavy pages). "
+            "HONESTY: results per page is Amazon's choice (16-48, varies); `sponsored` is "
+            "usually false because Amazon puts paid placements in separate carousels; "
+            "`is_prime` false means 'no icon rendered', not 'not Prime'; recent_sales is the "
+            "verbatim badge string in the page's own language; spelling_correction reports "
+            "Amazon's autocorrect, it cannot disable it. Live search takes seconds. "
+            "Scrolling, additional pages and retries can add time. Every call is live: there "
+            "is no cached SERP and no mode parameter. MARKETPLACES us, uk, de, ca, au, fr, "
+            "it, es, jp, mx, br, nl, be, in, ie (amazon.nl, amazon.com.be, amazon.in, "
+            "amazon.ie: served on product, offers and serp), walmart (live walmart.com "
+            "search: 2 credits per results page, at most 3 pages a call, location names the "
+            "store it was priced for; category_id and refinements are Amazon-only). COST API "
+            "key required (the free no-signup lane cannot run live fetches). 1 credit per "
+            "page ACTUALLY fetched — max_page=3 can stop at 2 when Amazon runs out; blocked "
+            "fetches (502) and empty result sets are never billed. ZIP (2026-10-29, "
+            "country=us only): pass zip (a US 5-digit ZIP) to search as a shopper at that ZIP "
+            "sees it - a plain search at a city ZIP lists the local stores' items (Whole "
+            "Foods, Amazon Fresh, local partners) beside shipped ones; store=wholefoods|fresh "
+            "runs Amazon's own storefront search for that store's assortment at the ZIP. USE "
+            "WHEN the user asks what a recipient at a ZIP can buy (groceries, same-day "
+            "items), which store carries a query locally, or delivery fees / windows / "
+            "minimums per item. The answer adds location (the result page's confirmed "
+            "'Deliver to'), store, empty_reason (null with results; no_results_at_zip or "
+            "store_nothing_for_query_at_zip - the latter cannot tell a store that skips the "
+            "ZIP from one with no match for the query), observed_at and "
             "request_metadata.zip_session (new | reused: a session at a ZIP is kept a few "
             "minutes per account, so a follow-up search or an offers zip= check on the same "
             "ZIP is fast). Per result: store (from the card's own store link, never guessed), "
@@ -1214,12 +1231,16 @@ TOOLS = [
                         "br",
                         "nl",
                         "be",
+                        "in",
+                        "ie",
                         "walmart",
                     ],
                     "default": "us",
                     "description": (
-                        "Amazon marketplace to search (nl, be: amazon.nl, amazon.com.be, read "
-                        "on demand only), or walmart (a live walmart.com search)."
+                        "Amazon marketplace to search (nl, be, in, ie: amazon.nl, "
+                        "amazon.com.be, amazon.in, amazon.ie, served on product, offers and "
+                        "serp), or walmart (a live walmart.com search). Ireland (ie) also "
+                        "supports bestsellers and deals."
                     ),
                 },
                 "page": {"type": "integer", "default": 1, "description": "Start page (1-10)."},
@@ -1270,10 +1291,12 @@ TOOLS = [
                     "type": "boolean",
                     "default": False,
                     "description": (
-                        "Default false returns the products initially shown on each Amazon results page. Set true to scroll each "
-                        "requested page for additional cards, badges and ads. With false, number_of_results can stop further page "
-                        "reads once enough filtered results are available. Omit this option for Walmart or searches with zip or store. "
-                        "Supplying either value on those searches returns guidance to omit it."
+                        "Default false returns the products initially shown on each Amazon "
+                        "results page. Set true to scroll each requested page for additional "
+                        "cards, badges and ads. With false, number_of_results can stop "
+                        "further page reads once enough filtered results are available. Omit "
+                        "this option for Walmart or searches with zip or store. Supplying "
+                        "either value on those searches returns guidance to omit it."
                     ),
                 },
                 "zip": {
@@ -1332,11 +1355,11 @@ TOOLS = [
             "fresh top 100, ~15s for a root list; Amazon refreshes these lists hourly, so an "
             "answer may come from our cache (up to 30 min for a category, 24 h for the root "
             "list) and then returns in milliseconds. MARKETPLACES us, uk, de, ca, au, fr, it, "
-            "es, jp, mx, br (the marketplace comes from the URL; no Walmart). COST API key "
-            "required (the free no-signup lane cannot run live fetches). 1 credit per page of "
-            "50 products returned (the full top 100 = 2), cached or fresh; the root list is "
-            "free; a category Amazon does not have, a blocked fetch and an empty list are "
-            "never billed."
+            "es, jp, mx, br, ie (amazon.ie, Ireland) (the marketplace comes from the URL; no "
+            "Walmart). COST API key required (the free no-signup lane cannot run live "
+            "fetches). 1 credit per page of 50 products returned (the full top 100 = 2), "
+            "cached or fresh; the root list is free; a category Amazon does not have, a "
+            "blocked fetch and an empty list are never billed."
         ),
         "inputSchema": {
             "type": "object",
@@ -1353,11 +1376,24 @@ TOOLS = [
                 },
                 "country": {
                     "type": "string",
-                    "enum": ["us", "uk", "de", "ca", "au", "fr", "it", "es", "jp", "mx", "br"],
+                    "enum": [
+                        "us",
+                        "uk",
+                        "de",
+                        "ca",
+                        "au",
+                        "fr",
+                        "it",
+                        "es",
+                        "jp",
+                        "mx",
+                        "br",
+                        "ie",
+                    ],
                     "description": (
                         "Without url: that marketplace's root list of top-level categories "
                         "(start here when you have no URL yet). With url: must match the "
-                        "URL's marketplace."
+                        "URL's marketplace. Use ie for Amazon Ireland (amazon.ie)."
                     ),
                 },
                 "pages": {
@@ -1421,11 +1457,12 @@ TOOLS = [
             "confirmed by a second, independent fetch before it is served; a fetch that fails "
             "is reported as an error, never as no sellers. LATENCY is SECONDS: typically "
             "4-12s (one page ~4s; a long list walks every page). MARKETPLACES us, uk, de, ca, "
-            "au, fr, it, es, jp, mx, br, nl, be (nl, be: amazon.nl, amazon.com.be, read on "
-            "demand only; no Walmart). COST API key required (the free "
-            "no-signup lane cannot run live fetches). 0.5 credit when the answer carries at "
-            "least one offer; a no-offers answer, an ASIN Amazon does not have, a barcode "
-            "nothing resolves and a failed or busy fetch are never billed."
+            "au, fr, it, es, jp, mx, br, nl, be, in, ie (nl, be, in, ie: amazon.nl, "
+            "amazon.com.be, amazon.in, amazon.ie, served on product, offers and serp; no "
+            "Walmart). COST API key required (the free no-signup lane cannot run live "
+            "fetches). 0.5 credit when the answer carries at least one offer; a no-offers "
+            "answer, an ASIN Amazon does not have, a barcode nothing resolves and a failed or "
+            "busy fetch are never billed."
         ),
         "inputSchema": {
             "type": "object",
@@ -1451,9 +1488,28 @@ TOOLS = [
                 },
                 "country": {
                     "type": "string",
-                    "enum": ["us", "uk", "de", "ca", "au", "fr", "it", "es", "jp", "mx", "br", "nl", "be"],
+                    "enum": [
+                        "us",
+                        "uk",
+                        "de",
+                        "ca",
+                        "au",
+                        "fr",
+                        "it",
+                        "es",
+                        "jp",
+                        "mx",
+                        "br",
+                        "nl",
+                        "be",
+                        "in",
+                        "ie",
+                    ],
                     "default": "us",
-                    "description": "The Amazon marketplace to read the offers page on.",
+                    "description": (
+                        "The Amazon marketplace to read the offers page on. Ireland (ie) also "
+                        "supports bestsellers and deals."
+                    ),
                 },
                 "include_used": {
                     "type": "boolean",
@@ -1521,19 +1577,24 @@ TOOLS = [
             "from_recent_search. HONESTY: 'possible' offers could not be confirmed from their "
             "page; a shop that blocks readers is not listed; no_match means none of the shops "
             "in the results was confirmed, not that nobody sells it. MARKET market = the "
-            "country whose shops are searched, as its two-letter code: any of 241 countries (us, "
-            "uk or gb, de, fr, pl, se, in, za, ae ...; default the identifier's own, us for "
-            "Walmart): Google's results there, shops there in its currency (markets=any adds "
-            "shops abroad). LATENCY 20-90 SECONDS; if the search is still "
-            "running the tool says so: call again with the same arguments. COST paid plans. "
-            "70 credits when at least one offer is confirmed with a price, 62 when the search "
-            "ran and no shop matched; a failed search is free. The same product asked again "
-            "within 24 hours is answered from that search at the same price. A call that uses more than its listed price covers (several browser tries, a very large page, a long model read) is billed by what it used (credits_detail)."
+            "country whose shops are searched, as its two-letter code: any of 241 countries "
+            "(us, uk or gb, de, fr, pl, se, in, za, ae ...; default the identifier's own, us "
+            "for Walmart): Google's results there, shops there in its currency (markets=any "
+            "adds shops abroad). LATENCY 20-90 SECONDS; if the search is still running the "
+            "tool says so: call again with the same arguments. COST paid plans. 70 credits "
+            "when at least one offer is confirmed with a price, 62 when the search ran and no "
+            "shop matched; a failed search is free. The same product asked again within 24 "
+            "hours is answered from that search at the same price. A call that uses more than "
+            "its listed price covers (several browser tries, a very large page, a long model "
+            "read) is billed by what it used (credits_detail)."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "asin": {"type": "string", "description": "An ASIN we hold on country (default us)."},
+                "asin": {
+                    "type": "string",
+                    "description": "An ASIN we hold on country (default us).",
+                },
                 "item_id": {"type": "string", "description": "A Walmart item ID we hold."},
                 "gtin": {
                     "type": "string",
@@ -1546,8 +1607,8 @@ TOOLS = [
                 "model": {
                     "type": "string",
                     "description": (
-                        "Model / part number (MPN), with brand; a SKU when it is the maker's part "
-                        "number."
+                        "Model / part number (MPN), with brand; a SKU when it is the maker's "
+                        "part number."
                     ),
                 },
                 "title": {
@@ -1560,11 +1621,26 @@ TOOLS = [
                 },
                 "price": {
                     "type": "number",
-                    "description": "The product's own price in the market's currency (optional).",
+                    "description": (
+                        "The product's own price in the market's currency (optional)."
+                    ),
                 },
                 "country": {
                     "type": "string",
-                    "enum": ["us", "uk", "de", "ca", "au", "fr", "it", "es", "jp", "mx", "br", "walmart"],
+                    "enum": [
+                        "us",
+                        "uk",
+                        "de",
+                        "ca",
+                        "au",
+                        "fr",
+                        "it",
+                        "es",
+                        "jp",
+                        "mx",
+                        "br",
+                        "walmart",
+                    ],
                     "description": (
                         "Where asin / item_id lives (default: the market's own Amazon "
                         "marketplace, else us)."
@@ -1574,10 +1650,10 @@ TOOLS = [
                     "type": "string",
                     "pattern": "^[A-Za-z]{2}$",
                     "description": (
-                        "The country whose shops are searched, as its two-letter code: any of 241 "
-                        "countries (us, uk or gb, de, fr, pl, se, in, za, ae ...): Google's results "
-                        "there, shops in its currency. Default: the identifier's own country (us for "
-                        "Walmart)."
+                        "The country whose shops are searched, as its two-letter code: any of "
+                        "241 countries (us, uk or gb, de, fr, pl, se, in, za, ae ...): "
+                        "Google's results there, shops in its currency. Default: the "
+                        "identifier's own country (us for Walmart)."
                     ),
                 },
                 "markets": {
@@ -1585,8 +1661,8 @@ TOOLS = [
                     "enum": ["local", "any"],
                     "default": "local",
                     "description": (
-                        "local: only shops in the market, in its currency. any: also shops abroad "
-                        "(in_market false)."
+                        "local: only shops in the market, in its currency. any: also shops "
+                        "abroad (in_market false)."
                     ),
                 },
                 "max_age_hours": {
@@ -1629,7 +1705,9 @@ TOOLS = [
             "the tool says so: call again with the same arguments. COST paid plans. 40 "
             "credits identified, 32 when the search ran and the web names no one product; a "
             "failed search is free. The same input asked again within 24 hours is answered "
-            "from that search at the same price. A call that uses more than its listed price covers (several browser tries, a very large page, a long model read) is billed by what it used (credits_detail)."
+            "from that search at the same price. A call that uses more than its listed price "
+            "covers (several browser tries, a very large page, a long model read) is billed "
+            "by what it used (credits_detail)."
         ),
         "inputSchema": {
             "type": "object",
@@ -1655,9 +1733,9 @@ TOOLS = [
                     "pattern": "^[A-Za-z]{2}$",
                     "default": "us",
                     "description": (
-                        "The country whose Google results are read, as its two-letter code: any of "
-                        "241 countries (us, uk or gb, de, pl, se, in ...; a European barcode is best "
-                        "searched in its own country)."
+                        "The country whose Google results are read, as its two-letter code: "
+                        "any of 241 countries (us, uk or gb, de, pl, se, in ...; a European "
+                        "barcode is best searched in its own country)."
                     ),
                 },
                 "marketplaces": {
@@ -1699,11 +1777,13 @@ TOOLS = [
             "product, extraction (structured | model), tier (direct | residential | browser), "
             "final_url, read_at, listings[] with match=true. HONESTY: a page that none of the "
             "three routes delivers is not read (nothing billed); search engines, social "
-            "networks and non-public addresses are never read. LATENCY 1-90 SECONDS. COST paid "
-            "plans: the page (1 plain request, 4 residential route, 15 read in a browser, + 12 "
-            "for each further browser try) + 1 when the page carries its own product data or + 5 "
-            "when the model reads it; + 10 for a matched listing; a page not read is free. "
-            "A call that uses more than its listed price covers (several browser tries, a very large page, a long model read) is billed by what it used (credits_detail)."
+            "networks and non-public addresses are never read. LATENCY 1-90 SECONDS. COST "
+            "paid plans: the page (1 plain request, 4 residential route, 15 read in a "
+            "browser, + 12 for each further browser try) + 1 when the page carries its own "
+            "product data or + 5 when the model reads it; + 10 for a matched listing; a page "
+            "not read is free. A call that uses more than its listed price covers (several "
+            "browser tries, a very large page, a long model read) is billed by what it used "
+            "(credits_detail)."
         ),
         "inputSchema": {
             "type": "object",
@@ -1748,18 +1828,19 @@ TOOLS = [
         "description": (
             "ONE WEB PAGE read now from its URL by our web workers (a plain request, else a "
             "residential route, else a browser): its visible text (format=text, the default "
-            "here) or its HTML "
-            "(format=html). USE WHEN the user asks what a page says or wants its contents, "
-            "e.g. a shop's policy, a spec sheet, a press page. DON'T USE for Amazon or "
-            "Walmart (product, serp), for a shop's product data (web_product) or for "
-            "searching the web (web_offers). RETURNS text or html, title, final_url, "
+            "here) or its HTML (format=html). USE WHEN the user asks what a page says or "
+            "wants its contents, e.g. a shop's policy, a spec sheet, a press page. DON'T USE "
+            "for Amazon or Walmart (product, serp), for a shop's product data (web_product) "
+            "or for searching the web (web_offers). RETURNS text or html, title, final_url, "
             "http_status, content_type, tier, bytes, truncated (over 5 MB), read_at. HONESTY: "
             "text types only (HTML, XML, JSON, plain text); search engines, social networks "
             "and non-public addresses are never read; a page that none of the three routes "
             "delivers is not read (nothing billed). LATENCY 1-90 SECONDS. COST paid plans: 1 "
             "credit (plain request), 4 (residential route) or 15 (read in a browser) per page "
-            "delivered, + 12 for each further browser try (at most 2); a page not read is free. "
-            "A call that uses more than its listed price covers (several browser tries, a very large page, a long model read) is billed by what it used (credits_detail)."
+            "delivered, + 12 for each further browser try (at most 2); a page not read is "
+            "free. A call that uses more than its listed price covers (several browser tries, "
+            "a very large page, a long model read) is billed by what it used "
+            "(credits_detail)."
         ),
         "inputSchema": {
             "type": "object",
@@ -1802,9 +1883,9 @@ TOOLS = [
             "first_day, last_day, points[] with day, price, currency, availability, source "
             "search | refresh | read), shop_count, point_count. Or url = one shop page's own "
             "series, from product reads of it (web_product) and our re-reads. HONESTY: only "
-            "shops a web offers search confirmed; give the product the way it was searched, with "
-            "the same market (the history is kept per search). COST paid plans: 2 credits when "
-            "any point comes back; free when we hold none."
+            "shops a web offers search confirmed; give the product the way it was searched, "
+            "with the same market (the history is kept per search). COST paid plans: 2 "
+            "credits when any point comes back; free when we hold none."
         ),
         "inputSchema": {
             "type": "object",
@@ -1815,7 +1896,10 @@ TOOLS = [
                         "A shop's product page: its own price series (give it alone)."
                     ),
                 },
-                "asin": {"type": "string", "description": "An ASIN we hold on country (default us)."},
+                "asin": {
+                    "type": "string",
+                    "description": "An ASIN we hold on country (default us).",
+                },
                 "item_id": {"type": "string", "description": "A Walmart item ID we hold."},
                 "gtin": {
                     "type": "string",
@@ -1835,7 +1919,20 @@ TOOLS = [
                 },
                 "country": {
                     "type": "string",
-                    "enum": ["us", "uk", "de", "ca", "au", "fr", "it", "es", "jp", "mx", "br", "walmart"],
+                    "enum": [
+                        "us",
+                        "uk",
+                        "de",
+                        "ca",
+                        "au",
+                        "fr",
+                        "it",
+                        "es",
+                        "jp",
+                        "mx",
+                        "br",
+                        "walmart",
+                    ],
                     "description": (
                         "Where asin / item_id lives (default: the market's own Amazon "
                         "marketplace, else us)."
@@ -1884,40 +1981,54 @@ TOOLS = [
             "deal_state, percent_claimed, ends_at, deal_price and list_price {value, "
             "currency, symbol, label}, percent_off, savings, deal_badge + deal_badge_kind "
             "(lowest_price_30d / lowest_price_365d / limited_time_deal / lightning_deal / "
-            "prime_deal / other), is_prime_price, "
-            "coupon {text, amount, promotion_id, link}, brand, brand_id, department_ids, "
-            "product_group, product_type, variations), categories[] (category_id, name, "
-            "selected: the departments to pass back as category_id), collections[] (id, name: "
-            "pass back as collection), facets (brands with ids, reviewRating, price and "
-            "percentOff ranges, accessType), selected_filters, filter_check (per requested "
-            "filter: applied / not_applied / unverified), pagination (page, page_size, "
-            "pages_fetched, start_index, returned, has_more, partial), amazon "
-            "(marketplace_id, locale, currency), observed_at and cached. HONESTY: an empty "
-            "deals list is a real answer (e.g. no lightning deals running at this hour); a "
-            "filter Amazon did not apply (filter_check not_applied, e.g. a category_id that "
-            "is not one of the marketplace's deals departments) is refused as an error, never "
-            "billed, instead of serving the unfiltered page; unverified filters are served, "
-            "so say so before relying on them; there is no total count (has_more says whether "
-            "the last page came back full) and no deal start time; ends_at only where Amazon "
-            "shows a countdown; list_price is Amazon's reference price with its own label "
-            "(RRP, Was, Typical ...), null when the page shows none. LATENCY is SECONDS: "
-            "~10-30s a page (pages=5 up to ~2 min); an identical request within 15 min may "
-            "come from our cache in milliseconds. MARKETPLACES us, uk, de, ca, au, fr, it, "
-            "es, jp, mx, br (no Walmart). COST API key required (the free no-signup lane "
-            "cannot run live fetches). 1 credit per deals page fetched that returned at least "
-            "one deal, whatever its size (30, 60, 90 or 120 deals are all 1 credit, so "
-            "page_size=120 gives the most deals per credit), cached or fresh; a page with no "
-            "deals, an empty list, a blocked or busy fetch and bad input are never billed."
+            "prime_deal / other), is_prime_price, coupon {text, amount, promotion_id, link}, "
+            "brand, brand_id, department_ids, product_group, product_type, variations), "
+            "categories[] (category_id, name, selected: the departments to pass back as "
+            "category_id), collections[] (id, name: pass back as collection), facets (brands "
+            "with ids, reviewRating, price and percentOff ranges, accessType), "
+            "selected_filters, filter_check (per requested filter: applied / not_applied / "
+            "unverified), pagination (page, page_size, pages_fetched, start_index, returned, "
+            "has_more, partial), amazon (marketplace_id, locale, currency), observed_at and "
+            "cached. HONESTY: an empty deals list is a real answer (e.g. no lightning deals "
+            "running at this hour); a filter Amazon did not apply (filter_check not_applied, "
+            "e.g. a category_id that is not one of the marketplace's deals departments) is "
+            "refused as an error, never billed, instead of serving the unfiltered page; "
+            "unverified filters are served, so say so before relying on them; there is no "
+            "total count (has_more says whether the last page came back full) and no deal "
+            "start time; ends_at only where Amazon shows a countdown; list_price is Amazon's "
+            "reference price with its own label (RRP, Was, Typical ...), null when the page "
+            "shows none. LATENCY is SECONDS: ~10-30s a page (pages=5 up to ~2 min); an "
+            "identical request within 15 min may come from our cache in milliseconds. "
+            "MARKETPLACES us, uk, de, ca, au, fr, it, es, jp, mx, br, ie (amazon.ie, Ireland) "
+            "(no Walmart). COST API key required (the free no-signup lane cannot run live "
+            "fetches). 1 credit per deals page fetched that returned at least one deal, "
+            "whatever its size (30, 60, 90 or 120 deals are all 1 credit, so page_size=120 "
+            "gives the most deals per credit), cached or fresh; a page with no deals, an "
+            "empty list, a blocked or busy fetch and bad input are never billed."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "country": {
                     "type": "string",
-                    "enum": ["us", "uk", "de", "ca", "au", "fr", "it", "es", "jp", "mx", "br"],
+                    "enum": [
+                        "us",
+                        "uk",
+                        "de",
+                        "ca",
+                        "au",
+                        "fr",
+                        "it",
+                        "es",
+                        "jp",
+                        "mx",
+                        "br",
+                        "ie",
+                    ],
                     "description": (
                         "The Amazon marketplace whose deals page to read. Required unless url "
-                        "is given; with url it must match the URL's marketplace."
+                        "is given; with url it must match the URL's marketplace. Use ie for "
+                        "Amazon Ireland (amazon.ie)."
                     ),
                 },
                 "url": {
@@ -1976,8 +2087,8 @@ TOOLS = [
                     "maximum": 100,
                     "description": (
                         "Minimum percent off (0-100). Amazon applies it on the us, uk, de, "
-                        "ca, au, mx, jp and br deals pages; amazon.it, amazon.fr and "
-                        "amazon.es have no discount filter, so there it is refused "
+                        "ca, au, mx, jp and br deals pages; amazon.it, amazon.fr, amazon.es "
+                        "and amazon.ie have no discount filter, so there it is refused "
                         "(not_applied, never billed): ask without it and filter on "
                         "percent_off."
                     ),
@@ -2649,13 +2760,12 @@ TOOLS = [
                         "pages in market that the product's web_offers search there "
                         "confirmed, 11 snapshots a read (their prices: web_history; search it "
                         "with web_offers first, same asin, country and market); product_page "
-                        "= the product page "
-                        "and its offers page, so the sales rank is read too: every reading "
-                        "lands in the product tool's bsr_points_hot, and its offers page in "
-                        "buybox_price_points_hot as with offers. A product-page read draws 2 "
-                        "snapshots of the allowance (12h = 4 a day). Like interval, every "
-                        "call sets it: tracking the same ASIN again without read switches it "
-                        "back to offers."
+                        "= the product page and its offers page, so the sales rank is read "
+                        "too: every reading lands in the product tool's bsr_points_hot, and "
+                        "its offers page in buybox_price_points_hot as with offers. A "
+                        "product-page read draws 2 snapshots of the allowance (12h = 4 a "
+                        "day). Like interval, every call sets it: tracking the same ASIN "
+                        "again without read switches it back to offers."
                     ),
                 },
                 "market": {
@@ -2716,8 +2826,8 @@ TOOLS = [
                         "(true: price_below / price_above / price_change_pct and "
                         "buybox_seller_change skip a read whose buy box is a used offer and "
                         "compare with the last new buy-box price and holder; every event "
-                        "carries buybox_condition new / used / null). {} attaches the "
-                        "webhook and fires on nothing."
+                        "carries buybox_condition new / used / null). {} attaches the webhook "
+                        "and fires on nothing."
                     ),
                     "properties": {
                         "price_below": {"type": "number"},
@@ -2827,10 +2937,10 @@ TOOLS = [
         "description": (
             "BATCHES: run any Logimu endpoint over a whole list in one job and come back for "
             "the results - the same batch API as REST /v1/batches (see "
-            "https://api.logimu.com/docs/reference#batch). action=estimate prices a list before "
-            "anything is billed (free); action=create makes a named, re-runnable batch (add "
-            "start=true to launch its first run at once); action=run launches a run of an "
-            "existing batch; action=status reports a batch (runs, line stats) or, with "
+            "https://api.logimu.com/docs/reference#batch). action=estimate prices a list "
+            "before anything is billed (free); action=create makes a named, re-runnable batch "
+            "(add start=true to launch its first run at once); action=run launches a run of "
+            "an existing batch; action=status reports a batch (runs, line stats) or, with "
             "run_id, one run's progress (rows done, credits so far, queue position); "
             "action=results returns completed result rows of a run, mid-run too (limit / "
             "offset to page; jsonl_url and csv_url give the full download); action=list lists "
@@ -2968,10 +3078,10 @@ TOOLS = [
                     "type": "array",
                     "items": {"type": "object"},
                     "description": (
-                        "web_offers / web_identify / web_history batches, instead of terms: one "
-                        "object per line with its own fields: gtin, asin, item_id, title, brand, "
-                        "model (mpn, sku), size, price; web_offers also cost (each offer gets "
-                        "spread_vs_cost); web_history also url."
+                        "web_offers / web_identify / web_history batches, instead of terms: "
+                        "one object per line with its own fields: gtin, asin, item_id, title, "
+                        "brand, model (mpn, sku), size, price; web_offers also cost (each "
+                        "offer gets spread_vs_cost); web_history also url."
                     ),
                 },
                 "pages": {
@@ -2987,9 +3097,10 @@ TOOLS = [
                     "type": "object",
                     "description": (
                         "endpoint kinds: the endpoint's query parameters, fixed for every "
-                        "row. For kind=search, set params.load_lazy_content to true to scroll each Amazon results "
-                        "page for additional cards, badges and ads. The default is false. Omit this field for "
-                        "Walmart or a search with zip or store."
+                        "row. For kind=search, set params.load_lazy_content to true to scroll "
+                        "each Amazon results page for additional cards, badges and ads. The "
+                        "default is false. Omit this field for Walmart or a search with zip "
+                        "or store."
                     ),
                 },
                 "include": {
