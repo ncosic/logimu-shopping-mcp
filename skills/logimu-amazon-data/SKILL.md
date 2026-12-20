@@ -1,6 +1,6 @@
 ---
 name: logimu-amazon-data
-description: Amazon (11 marketplaces) and Walmart US product data from the Logimu API. Look up a product by ASIN, UPC/EAN or product link with its price, buy box, sellers, sales rank and the observed price, rank and seller history; ranked product search; live offers, search pages, Best Sellers and Today's Deals. Without a key, 5 ranked product searches a day; with LOGIMU_API_KEY (plans from $19/month), every endpoint.
+description: Logimu API data for 15 Amazon marketplaces (11 with full history, 4 read live) and Walmart US. Look up a product by ASIN, UPC/EAN or product link with its price, buy box, sellers, sales rank and the observed price, rank and seller history; ranked product search; live offers, search pages, Best Sellers and Today's Deals. Without a key, 5 ranked product searches a day; with LOGIMU_API_KEY (plans from $19/month), every endpoint.
 version: 1.0.0
 metadata:
   openclaw:
@@ -20,7 +20,9 @@ metadata:
 
 Use this skill when the user asks about an Amazon or Walmart product: its price, who sells it, the buy box, its sales rank, how its price or rank changed, its barcode (UPC/EAN), the same product on another Amazon marketplace, or a shortlist of products for a search. Logimu returns data it observed on Amazon's and Walmart's pages, each answer stamped with when it was read.
 
-Marketplaces: `country=us`, `uk`, `de`, `ca`, `au`, `fr`, `it`, `es`, `jp`, `mx`, `br` (Amazon) and `walmart` (Walmart US).
+Use `country=walmart` for Walmart US. The 11 Amazon marketplaces with full history use `country=us`, `uk`, `de`, `ca`, `au`, `fr`, `it`, `es`, `jp`, `mx` and `br`. Use these 11 for Amazon stored search, shopping, matching, tracking, batches, seller, brand, category, market lists and keyword tools.
+
+For live reads, also use the Netherlands (`nl`), Belgium (`be`), India (`in`) and Ireland (`ie`). All 15 support `/v1/product` with `mode=live` or `mode=auto`, `/v1/offers` and `/v1/serp`. Ireland also supports `/v1/bestsellers` and `/v1/deals`.
 
 ## Without a key: 5 ranked product searches a day
 
