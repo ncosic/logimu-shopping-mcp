@@ -16,7 +16,7 @@ HOSTED = "https://api.logimu.com/mcp"
 SERVER_INFO = {
     "name": "Logimu",
     "title": "Logimu — Amazon & Walmart Shopping Data",
-    "version": "1.31.1",
+    "version": "1.33.0",
     "websiteUrl": "https://api.logimu.com",
 }
 
@@ -125,12 +125,14 @@ TOOLS = [
             "also carry also_observed_on: the other Amazon marketplaces where we hold the "
             "ASIN, with that marketplace's price and dates (observed there, not a claim that "
             "it sells there). [] = none found, null = the lookup did not complete. "
-            "MARKETPLACES us, uk, de, ca, au, fr, it, es, jp, mx, br, walmart, and nl, be "
-            "(amazon.nl, amazon.com.be: read on demand only - a live read is saved and later "
-            "served by mode=cache / history_only, nothing re-reads them on a schedule, no "
-            "tracking). Walmart takes a numeric item ID (or gtin= with the item's UPC) and "
-            "returns the intelligence blocks plus its listing content: image_url, "
-            "description, breadcrumbs, highlights (spec name/value pairs), warnings, upc, "
+            "MARKETPLACES us, uk, de, ca, au, fr, it, es, jp, mx, br, walmart, and nl, be, "
+            "in, ie (amazon.nl, amazon.com.be, amazon.in, amazon.ie: served on product, "
+            "offers and serp - a regular walk re-reads the products on their Best Sellers "
+            "lists and other products hold the reads customers asked for, served by "
+            "mode=cache / history_only; no tracking or stored search/shopping tools yet). "
+            "Walmart takes a numeric item ID (or gtin= with the item's UPC) and returns the "
+            "intelligence blocks plus its listing content: image_url, description, "
+            "breadcrumbs, highlights (spec name/value pairs), warnings, upc, "
             "rating/review_count, was_price, in_stock, and shipping_cost per seller; "
             "mode=live reads the walmart.com page now (2 credits, typically 8-15 s, one page: "
             "the cheapest other seller is not fetched; location names the store it was priced "
@@ -189,15 +191,19 @@ TOOLS = [
                         "br",
                         "nl",
                         "be",
+                        "in",
+                        "ie",
                         "walmart",
                     ],
                     "default": "us",
                     "description": (
                         "Marketplace to look the product up in. Amazon: us, uk, de, ca, au, "
-                        "fr, it, es, jp, mx, br; nl, be read on demand only (live reads, no "
-                        "tracking). walmart = Walmart US (United States only). Pick the "
-                        "marketplace matching the user's country or locale when known (a "
-                        "German user -> de, a Canadian user -> ca); default us."
+                        "fr, it, es, jp, mx, br; nl, be, in, ie (served on product, offers "
+                        "and serp; no tracking). walmart = Walmart US (United States only). "
+                        "Pick the marketplace matching the user's country or locale when "
+                        "known (a German user -> de, a Canadian user -> ca, an Indian user -> "
+                        "in, an Irish user -> ie); default us. Ireland (ie) also supports "
+                        "bestsellers and deals."
                     ),
                 },
                 "mode": {
@@ -1103,22 +1109,23 @@ TOOLS = [
             "Amazon's autocorrect, it cannot disable it. Live search takes seconds. "
             "Scrolling, additional pages and retries can add time. Every call is live: there "
             "is no cached SERP and no mode parameter. MARKETPLACES us, uk, de, ca, au, fr, "
-            "it, es, jp, mx, br, nl, be (amazon.nl, amazon.com.be: read on demand only), "
-            "walmart (live walmart.com search: 2 credits per results page, at most 3 pages a "
-            "call, location names the store it was priced for; category_id and refinements "
-            "are Amazon-only). COST API key required (the free no-signup lane cannot run live "
-            "fetches). 1 credit per page ACTUALLY fetched — max_page=3 can stop at 2 when "
-            "Amazon runs out; blocked fetches (502) and empty result sets are never billed. "
-            "ZIP (2026-10-29, country=us only): pass zip (a US 5-digit ZIP) to search as a "
-            "shopper at that ZIP sees it - a plain search at a city ZIP lists the local "
-            "stores' items (Whole Foods, Amazon Fresh, local partners) beside shipped ones; "
-            "store=wholefoods|fresh runs Amazon's own storefront search for that store's "
-            "assortment at the ZIP. USE WHEN the user asks what a recipient at a ZIP can buy "
-            "(groceries, same-day items), which store carries a query locally, or delivery "
-            "fees / windows / minimums per item. The answer adds location (the result page's "
-            "confirmed 'Deliver to'), store, empty_reason (null with results; "
-            "no_results_at_zip or store_nothing_for_query_at_zip - the latter cannot tell a "
-            "store that skips the ZIP from one with no match for the query), observed_at and "
+            "it, es, jp, mx, br, nl, be, in, ie (amazon.nl, amazon.com.be, amazon.in, "
+            "amazon.ie: served on product, offers and serp), walmart (live walmart.com "
+            "search: 2 credits per results page, at most 3 pages a call, location names the "
+            "store it was priced for; category_id and refinements are Amazon-only). COST API "
+            "key required (the free no-signup lane cannot run live fetches). 1 credit per "
+            "page ACTUALLY fetched — max_page=3 can stop at 2 when Amazon runs out; blocked "
+            "fetches (502) and empty result sets are never billed. ZIP (2026-10-29, "
+            "country=us only): pass zip (a US 5-digit ZIP) to search as a shopper at that ZIP "
+            "sees it - a plain search at a city ZIP lists the local stores' items (Whole "
+            "Foods, Amazon Fresh, local partners) beside shipped ones; store=wholefoods|fresh "
+            "runs Amazon's own storefront search for that store's assortment at the ZIP. USE "
+            "WHEN the user asks what a recipient at a ZIP can buy (groceries, same-day "
+            "items), which store carries a query locally, or delivery fees / windows / "
+            "minimums per item. The answer adds location (the result page's confirmed "
+            "'Deliver to'), store, empty_reason (null with results; no_results_at_zip or "
+            "store_nothing_for_query_at_zip - the latter cannot tell a store that skips the "
+            "ZIP from one with no match for the query), observed_at and "
             "request_metadata.zip_session (new | reused: a session at a ZIP is kept a few "
             "minutes per account, so a follow-up search or an offers zip= check on the same "
             "ZIP is fast). Per result: store (from the card's own store link, never guessed), "
@@ -1164,12 +1171,16 @@ TOOLS = [
                         "br",
                         "nl",
                         "be",
+                        "in",
+                        "ie",
                         "walmart",
                     ],
                     "default": "us",
                     "description": (
-                        "Amazon marketplace to search (nl, be: amazon.nl, amazon.com.be, read "
-                        "on demand only), or walmart (a live walmart.com search)."
+                        "Amazon marketplace to search (nl, be, in, ie: amazon.nl, "
+                        "amazon.com.be, amazon.in, amazon.ie, served on product, offers and "
+                        "serp), or walmart (a live walmart.com search). Ireland (ie) also "
+                        "supports bestsellers and deals."
                     ),
                 },
                 "page": {"type": "integer", "default": 1, "description": "Start page (1-10)."},
@@ -1284,11 +1295,11 @@ TOOLS = [
             "fresh top 100, ~15s for a root list; Amazon refreshes these lists hourly, so an "
             "answer may come from our cache (up to 30 min for a category, 24 h for the root "
             "list) and then returns in milliseconds. MARKETPLACES us, uk, de, ca, au, fr, it, "
-            "es, jp, mx, br (the marketplace comes from the URL; no Walmart). COST API key "
-            "required (the free no-signup lane cannot run live fetches). 1 credit per page of "
-            "50 products returned (the full top 100 = 2), cached or fresh; the root list is "
-            "free; a category Amazon does not have, a blocked fetch and an empty list are "
-            "never billed."
+            "es, jp, mx, br, ie (amazon.ie, Ireland) (the marketplace comes from the URL; no "
+            "Walmart). COST API key required (the free no-signup lane cannot run live "
+            "fetches). 1 credit per page of 50 products returned (the full top 100 = 2), "
+            "cached or fresh; the root list is free; a category Amazon does not have, a "
+            "blocked fetch and an empty list are never billed."
         ),
         "inputSchema": {
             "type": "object",
@@ -1305,11 +1316,24 @@ TOOLS = [
                 },
                 "country": {
                     "type": "string",
-                    "enum": ["us", "uk", "de", "ca", "au", "fr", "it", "es", "jp", "mx", "br"],
+                    "enum": [
+                        "us",
+                        "uk",
+                        "de",
+                        "ca",
+                        "au",
+                        "fr",
+                        "it",
+                        "es",
+                        "jp",
+                        "mx",
+                        "br",
+                        "ie",
+                    ],
                     "description": (
                         "Without url: that marketplace's root list of top-level categories "
                         "(start here when you have no URL yet). With url: must match the "
-                        "URL's marketplace."
+                        "URL's marketplace. Use ie for Amazon Ireland (amazon.ie)."
                     ),
                 },
                 "pages": {
@@ -1373,11 +1397,12 @@ TOOLS = [
             "confirmed by a second, independent fetch before it is served; a fetch that fails "
             "is reported as an error, never as no sellers. LATENCY is SECONDS: typically "
             "4-12s (one page ~4s; a long list walks every page). MARKETPLACES us, uk, de, ca, "
-            "au, fr, it, es, jp, mx, br, nl, be (nl, be: amazon.nl, amazon.com.be, read on "
-            "demand only; no Walmart). COST API key required (the free no-signup lane cannot "
-            "run live fetches). 0.5 credit when the answer carries at least one offer; a "
-            "no-offers answer, an ASIN Amazon does not have, a barcode nothing resolves and a "
-            "failed or busy fetch are never billed."
+            "au, fr, it, es, jp, mx, br, nl, be, in, ie (nl, be, in, ie: amazon.nl, "
+            "amazon.com.be, amazon.in, amazon.ie, served on product, offers and serp; no "
+            "Walmart). COST API key required (the free no-signup lane cannot run live "
+            "fetches). 0.5 credit when the answer carries at least one offer; a no-offers "
+            "answer, an ASIN Amazon does not have, a barcode nothing resolves and a failed or "
+            "busy fetch are never billed."
         ),
         "inputSchema": {
             "type": "object",
@@ -1417,9 +1442,14 @@ TOOLS = [
                         "br",
                         "nl",
                         "be",
+                        "in",
+                        "ie",
                     ],
                     "default": "us",
-                    "description": "The Amazon marketplace to read the offers page on.",
+                    "description": (
+                        "The Amazon marketplace to read the offers page on. Ireland (ie) also "
+                        "supports bestsellers and deals."
+                    ),
                 },
                 "include_used": {
                     "type": "boolean",
@@ -1909,22 +1939,36 @@ TOOLS = [
             "reference price with its own label (RRP, Was, Typical ...), null when the page "
             "shows none. LATENCY is SECONDS: ~10-30s a page (pages=5 up to ~2 min); an "
             "identical request within 15 min may come from our cache in milliseconds. "
-            "MARKETPLACES us, uk, de, ca, au, fr, it, es, jp, mx, br (no Walmart). COST API "
-            "key required (the free no-signup lane cannot run live fetches). 1 credit per "
-            "deals page fetched that returned at least one deal, whatever its size (30, 60, "
-            "90 or 120 deals are all 1 credit, so page_size=120 gives the most deals per "
-            "credit), cached or fresh; a page with no deals, an empty list, a blocked or busy "
-            "fetch and bad input are never billed."
+            "MARKETPLACES us, uk, de, ca, au, fr, it, es, jp, mx, br, ie (amazon.ie, Ireland) "
+            "(no Walmart). COST API key required (the free no-signup lane cannot run live "
+            "fetches). 1 credit per deals page fetched that returned at least one deal, "
+            "whatever its size (30, 60, 90 or 120 deals are all 1 credit, so page_size=120 "
+            "gives the most deals per credit), cached or fresh; a page with no deals, an "
+            "empty list, a blocked or busy fetch and bad input are never billed."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "country": {
                     "type": "string",
-                    "enum": ["us", "uk", "de", "ca", "au", "fr", "it", "es", "jp", "mx", "br"],
+                    "enum": [
+                        "us",
+                        "uk",
+                        "de",
+                        "ca",
+                        "au",
+                        "fr",
+                        "it",
+                        "es",
+                        "jp",
+                        "mx",
+                        "br",
+                        "ie",
+                    ],
                     "description": (
                         "The Amazon marketplace whose deals page to read. Required unless url "
-                        "is given; with url it must match the URL's marketplace."
+                        "is given; with url it must match the URL's marketplace. Use ie for "
+                        "Amazon Ireland (amazon.ie)."
                     ),
                 },
                 "url": {
@@ -1983,8 +2027,8 @@ TOOLS = [
                     "maximum": 100,
                     "description": (
                         "Minimum percent off (0-100). Amazon applies it on the us, uk, de, "
-                        "ca, au, mx, jp and br deals pages; amazon.it, amazon.fr and "
-                        "amazon.es have no discount filter, so there it is refused "
+                        "ca, au, mx, jp and br deals pages; amazon.it, amazon.fr, amazon.es "
+                        "and amazon.ie have no discount filter, so there it is refused "
                         "(not_applied, never billed): ask without it and filter on "
                         "percent_off."
                     ),
