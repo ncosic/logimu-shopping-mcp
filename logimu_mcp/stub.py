@@ -1501,19 +1501,19 @@ TOOLS = [
         "name": "web_offers",
         "description": (
             "The same product on OTHER SHOPS' own pages (beyond Amazon and Walmart): a web "
-            "search (Google web + shopping results) and up to 8 shop product pages read now, "
-            "each offer confirmed as the same item by its barcode or by the page's name, "
-            "brand, model, size and pack. USE WHEN the user asks where else a product is sold "
-            "online, wants a price comparison with other shops (Target, Best Buy, eBay, brand "
-            "stores ...), a wholesale or retail-arbitrage check, or other web prices for an "
-            "Amazon ASIN, a Walmart item, a barcode or a brand + model. DON'T USE for "
-            "Amazon's own sellers (offers), Amazon or Walmart search results (serp), the same "
-            "product on other Amazon marketplaces or on Walmart (shopping with match=true), "
-            "or price history (product). RETURNS outcome (found | no_match), offers[] "
-            "(domain, url, title, brand, price, currency, availability, condition, match "
-            "confirmed | possible, confidence, matched_by gtin | model, pack_ratio, "
-            "in_market, observed_at), offer_count, confirmed_count, product (the identity "
-            "searched for), search (queries, pages opened / read), searched_at, "
+            "search (Google web + shopping results) and up to 8 shop pages read in a "
+            "residential browser, each offer confirmed as the same item by its barcode or by "
+            "the page's name, brand, model, size and pack. USE WHEN the user asks where else "
+            "a product is sold online, wants a price comparison with other shops (Target, "
+            "Best Buy, eBay, brand stores ...), a wholesale or retail-arbitrage check, or "
+            "other web prices for an Amazon ASIN, a Walmart item, a barcode or a brand + "
+            "model. DON'T USE for Amazon's own sellers (offers), Amazon or Walmart search "
+            "results (serp), the same product on other Amazon marketplaces or on Walmart "
+            "(shopping with match=true), or price history (product). RETURNS outcome (found | "
+            "no_match), offers[] (domain, url, title, brand, price, currency, availability, "
+            "condition, match confirmed | possible, confidence, matched_by gtin | model, "
+            "pack_ratio, in_market, observed_at), offer_count, confirmed_count, product (the "
+            "identity searched for), search (queries, pages opened / read), searched_at, "
             "from_recent_search. HONESTY: 'possible' offers could not be confirmed from their "
             "page; a shop that blocks readers is not listed; no_match means none of the shops "
             "in the results was confirmed, not that nobody sells it. MARKET market = the "
@@ -1525,8 +1525,8 @@ TOOLS = [
             "when at least one offer is confirmed with a price, 62 when the search ran and no "
             "shop matched; a failed search is free. The same product asked again within 24 "
             "hours is answered from that search at the same price. A call that uses more than "
-            "its listed price covers (several browser tries, a very large page, a long model "
-            "read) is billed by what it used (credits_detail)."
+            "its listed price covers (a large page, a long model read) is billed by what it "
+            "used (credits_detail)."
         ),
         "inputSchema": {
             "type": "object",
@@ -1646,8 +1646,8 @@ TOOLS = [
             "credits identified, 32 when the search ran and the web names no one product; a "
             "failed search is free. The same input asked again within 24 hours is answered "
             "from that search at the same price. A call that uses more than its listed price "
-            "covers (several browser tries, a very large page, a long model read) is billed "
-            "by what it used (credits_detail)."
+            "covers (a large page, a long model read) is billed by what it used "
+            "(credits_detail)."
         ),
         "inputSchema": {
             "type": "object",
@@ -1714,16 +1714,13 @@ TOOLS = [
             "price or details, or wants it matched to Amazon / Walmart (match=true). DON'T "
             "USE for Amazon or Walmart URLs (product), for finding other shops (web_offers) "
             "or for a whole page's text (web_page). RETURNS outcome (product | no_product), "
-            "product, extraction (structured | model), tier (direct | residential | browser), "
-            "final_url, read_at, listings[] with match=true. HONESTY: a page that none of the "
-            "three routes delivers is not read (nothing billed); search engines, social "
-            "networks and non-public addresses are never read. LATENCY 1-90 SECONDS. COST "
-            "paid plans: the page (1 plain request, 4 residential route, 15 read in a "
-            "browser, + 12 for each further browser try) + 1 when the page carries its own "
-            "product data or + 5 when the model reads it; + 10 for a matched listing; a page "
-            "not read is free. A call that uses more than its listed price covers (several "
-            "browser tries, a very large page, a long model read) is billed by what it used "
-            "(credits_detail)."
+            "product, extraction (structured | model), tier (browser on new reads), "
+            "final_url, read_at, listings[] with match=true. New reads use a browser over a "
+            "residential proxy. Search engines, social networks and non-public addresses are "
+            "never read. LATENCY 1-90 SECONDS. COST paid plans. 15 credits for the page plus "
+            "1 for its own product data or 5 for model extraction, plus 10 for a matched "
+            "listing. A page without a product bills the page only. Failed reads are free. "
+            "Large pages or model reads may cost more by usage (credits_detail)."
         ),
         "inputSchema": {
             "type": "object",
@@ -1766,21 +1763,16 @@ TOOLS = [
     {
         "name": "web_page",
         "description": (
-            "ONE WEB PAGE read now from its URL by our web workers (a plain request, else a "
-            "residential route, else a browser): its visible text (format=text, the default "
-            "here) or its HTML (format=html). USE WHEN the user asks what a page says or "
-            "wants its contents, e.g. a shop's policy, a spec sheet, a press page. DON'T USE "
-            "for Amazon or Walmart (product, serp), for a shop's product data (web_product) "
-            "or for searching the web (web_offers). RETURNS text or html, title, final_url, "
-            "http_status, content_type, tier, bytes, truncated (over 5 MB), read_at. HONESTY: "
-            "text types only (HTML, XML, JSON, plain text); search engines, social networks "
-            "and non-public addresses are never read; a page that none of the three routes "
-            "delivers is not read (nothing billed). LATENCY 1-90 SECONDS. COST paid plans: 1 "
-            "credit (plain request), 4 (residential route) or 15 (read in a browser) per page "
-            "delivered, + 12 for each further browser try (at most 2); a page not read is "
-            "free. A call that uses more than its listed price covers (several browser tries, "
-            "a very large page, a long model read) is billed by what it used "
-            "(credits_detail)."
+            "ONE WEB PAGE read now in a browser over a residential proxy. Returns visible "
+            "text (format=text, the default here) or its HTML (format=html). USE WHEN the "
+            "user asks what a page says or wants its contents, e.g. a shop's policy, a spec "
+            "sheet, a press page. DON'T USE for Amazon or Walmart (product, serp), for a "
+            "shop's product data (web_product) or for searching the web (web_offers). RETURNS "
+            "text or html, title, final_url, http_status, content_type, tier, bytes, "
+            "truncated (over 5 MB), read_at. HONESTY: text types only (HTML, XML, JSON, plain "
+            "text); search engines, social networks and non-public addresses are never read. "
+            "LATENCY 1-90 SECONDS. COST paid plans. 15 credits per delivered page. Failed "
+            "reads are free. Large pages may cost more by usage (credits_detail)."
         ),
         "inputSchema": {
             "type": "object",
@@ -1815,8 +1807,8 @@ TOOLS = [
         "name": "web_history",
         "description": (
             "A product's PRICES ON OTHER SHOPS OVER TIME: one series per shop, one point per "
-            "day, from Logimu's web offers searches and our weekly re-reads of the confirmed "
-            "shop pages. USE WHEN the user asks how a product's price moved at other shops "
+            "day. Stored observations from web offers and periodic residential browser reads "
+            "of shop pages. USE WHEN the user asks how a product's price moved at other shops "
             "(Target, Best Buy, eBay ...), or wants a shop's price trend beside Amazon's. "
             "DON'T USE for Amazon's own price history (product), for where it is sold right "
             "now (web_offers). RETURNS shops[] (domain, url, confidence, matched_by, "
