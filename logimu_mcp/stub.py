@@ -16,7 +16,7 @@ HOSTED = "https://api.logimu.com/mcp"
 SERVER_INFO = {
     "name": "Logimu",
     "title": "Logimu — Amazon & Walmart Shopping Data",
-    "version": "1.33.4",
+    "version": "1.33.5",
     "websiteUrl": "https://api.logimu.com",
 }
 
@@ -1504,47 +1504,124 @@ TOOLS = [
         "name": "web_offers",
         "description": (
             "The same product on OTHER SHOPS' own pages (beyond Amazon and Walmart): a web "
-            "search and up to 8 shop pages, each offer confirmed as the same item by its "
+            "search and up to 12 shop pages, each offer confirmed as the same item by its "
             "barcode or by the page's name, brand, model, size and pack. USE WHEN the user "
             "asks where else a product is sold online, wants a price comparison with other "
-            "shops (Target, Best Buy, eBay, brand stores ...), a wholesale or "
-            "retail-arbitrage check, or other web prices for an Amazon ASIN, a Walmart item, "
-            "a barcode or a brand + model. DON'T USE for Amazon's own sellers (offers), "
-            "Amazon or Walmart search results (serp), the same product on other Amazon "
-            "marketplaces or on Walmart (shopping with match=true), or price history "
-            "(product). RETURNS outcome (found | no_match), offers[] (domain, url, title, "
-            "brand, price, currency, availability, condition, match confirmed | possible, "
-            "confidence, matched_by gtin | model, pack_ratio, in_market, observed_at), "
-            "offer_count, confirmed_count, product (the identity searched for), search "
-            "(queries, pages opened / read), searched_at, from_recent_search. HONESTY: "
-            "'possible' offers could not be confirmed from their page; a shop that blocks "
-            "readers is not listed; no_match means none of the shops in the results was "
-            "confirmed, not that nobody sells it. MARKET market = the country whose shops are "
-            "searched, as its two-letter code: any of 241 countries (us, uk or gb, de, fr, "
-            "pl, se, in, za, ae ...; default the identifier's own, us for Walmart): local "
-            "results, shops there in its currency (markets=any adds shops abroad). LATENCY "
-            "20-90 SECONDS; if the search is still running the tool says so: call again with "
-            "the same arguments. COST paid plans. 70 credits when at least one offer is "
-            "confirmed with a price, 62 when the search ran and no shop matched; a failed "
-            "search is free. The same product asked again within 24 hours is answered from "
-            "that search at the same price. Only extra search or model work can raise the "
-            "price. See credits_detail."
+            "shops (Target, eBay, brand stores ...), a wholesale or retail-arbitrage check, "
+            "or other web prices for an Amazon ASIN, a Walmart item, a barcode or a brand + "
+            "model. DON'T USE for Amazon's own sellers (offers), Amazon or Walmart search "
+            "results (serp), the same product on other Amazon marketplaces or on Walmart "
+            "(shopping with match=true), or price history (product). RETURNS outcome (found | "
+            "no_match), offers[] (domain, url, title, brand, price, currency, availability, "
+            "condition, match confirmed | possible, confidence, matched_by gtin | model, "
+            "pack_ratio, in_market, observed_at), offer_count, confirmed_count, product (the "
+            "identity searched for), search (queries, pages opened / read), searched_at, "
+            "from_recent_search. HONESTY: 'possible' offers could not be confirmed from their "
+            "page; a shop that blocks readers is not listed; no_match means none of the shops "
+            "in the results was confirmed, not that nobody sells it. MARKET market = the "
+            "country whose shops are searched, as its two-letter code: any of 241 countries "
+            "(us, uk or gb, de, fr, pl, se, in, za, ae ...; default the identifier's own, us "
+            "for Walmart): local results, shops there in its currency (markets=any adds shops "
+            "abroad). LATENCY 20-90 SECONDS; if the search is still running the tool says so: "
+            "call again with the same arguments. COST paid plans. 70 credits when at least "
+            "one offer is confirmed with a price, 62 when the search ran and no shop matched; "
+            "a failed search is free. The same product asked again within 24 hours is "
+            "answered from that search at the same price. Only extra search or model work can "
+            "raise the price. See credits_detail. For 1–5 products, send products instead of "
+            "single-item fields. Give each a unique key (1–64 characters) and name, model, "
+            "mpn or gtin. Use market and any_market at the top level. Read 1–3 pages per "
+            "product (default 2). Returns products with key, identity, outcome, offers, "
+            "checked, candidates with listed hints and credits. Per product, 40 credits with "
+            "a confirmed price in the market, 32 without (up to 40 with extra usage). "
+            "Failures are free. Maximum 200 credits. See credits_charged."
         ),
         "inputSchema": {
             "type": "object",
+            "additionalProperties": False,
             "properties": {
+                "products": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "required": ["key"],
+                        "properties": {
+                            "key": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64,
+                                "description": "Unique caller key, echoed unchanged.",
+                            },
+                            "name": {
+                                "type": "string",
+                                "maxLength": 300,
+                                "description": "Product name.",
+                            },
+                            "brand": {
+                                "type": "string",
+                                "maxLength": 120,
+                                "description": "Brand.",
+                            },
+                            "model": {
+                                "type": "string",
+                                "maxLength": 80,
+                                "description": "Model number.",
+                            },
+                            "mpn": {
+                                "type": "string",
+                                "maxLength": 80,
+                                "description": "Manufacturer part number.",
+                            },
+                            "gtin": {
+                                "type": "string",
+                                "maxLength": 20,
+                                "description": "Barcode with 8, 12, 13 or 14 digits.",
+                            },
+                        },
+                    },
+                    "description": (
+                        "Use instead of single-product fields. One independent search per "
+                        "product."
+                    ),
+                },
+                "pages_per_product": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3,
+                    "default": 2,
+                    "description": "Maximum shop pages to read for each product in products.",
+                },
+                "max_pages": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12,
+                    "description": "Single product only.",
+                },
+                "any_market": {
+                    "type": "boolean",
+                    "description": "Also return offers from abroad.",
+                },
                 "asin": {
                     "type": "string",
                     "description": "An ASIN we hold on country (default us).",
+                    "maxLength": 10,
                 },
-                "item_id": {"type": "string", "description": "A Walmart item ID we hold."},
+                "item_id": {
+                    "type": "string",
+                    "description": "A Walmart item ID we hold.",
+                    "maxLength": 20,
+                },
                 "gtin": {
                     "type": "string",
                     "description": "A barcode: UPC-12, EAN-13, GTIN-14 or ISBN-13.",
+                    "maxLength": 20,
                 },
                 "brand": {
                     "type": "string",
                     "description": "The product's brand (with model or title).",
+                    "maxLength": 120,
                 },
                 "model": {
                     "type": "string",
@@ -1552,14 +1629,17 @@ TOOLS = [
                         "Model / part number (MPN), with brand; a SKU when it is the maker's "
                         "part number."
                     ),
+                    "maxLength": 80,
                 },
                 "title": {
                     "type": "string",
                     "description": "The product's name, when there is no identifier.",
+                    "maxLength": 300,
                 },
                 "size": {
                     "type": "string",
                     "description": "Pack and size, e.g. '28 oz' or '6 pack'.",
+                    "maxLength": 60,
                 },
                 "price": {
                     "type": "number",
@@ -3012,7 +3092,11 @@ TOOLS = [
                         "web_offers / web_identify / web_history batches, instead of terms: "
                         "one object per line with its own fields: gtin, asin, item_id, title, "
                         "brand, model (mpn, sku), size, price; web_offers also cost (each "
-                        "offer gets spread_vs_cost); web_history also url."
+                        "offer gets spread_vs_cost). A web_offers row can instead use "
+                        "products (1–5) and pages_per_product (1–3, default 2), with market "
+                        "and any_market in params. Grouped products cost 40 each with a "
+                        "confirmed price in market, 32 without (up to 40 with extra usage). "
+                        "Failures are free. web_history also takes url."
                     ),
                 },
                 "pages": {

@@ -1,6 +1,6 @@
 [project]
 name = "logimu-shopping-mcp"
-version = "1.33.4"
+version = "1.33.5"
 description = "Logimu Shopping MCP — shopping data from 15 Amazon marketplaces (11 with full history, 4 read live) and Walmart US for Claude, ChatGPT, and any MCP client. Hosted at https://api.logimu.com/mcp (free, no signup: 5 shopping searches a day)."
 readme = "README.md"
 requires-python = ">=3.10"
