@@ -3,7 +3,7 @@
   "name": "com.logimu/shopping-mcp",
   "title": "Logimu",
   "description": "Product data for 15 Amazon marketplaces (11 with full history, 4 read live) and Walmart US.",
-  "version": "1.33.0",
+  "version": "1.33.4",
   "websiteUrl": "https://www.logimu.com/shopping-mcp/",
   "repository": {
     "url": "https://github.com/ncosic/logimu-shopping-mcp",
